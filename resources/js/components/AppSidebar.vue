@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import {
+    BookOpen,
+    Coins,
+    FolderGit2,
+    LayoutGrid,
+    Percent,
+} from '@lucide/vue';
+import { computed } from 'vue';
+import AppLogo from '@/components/AppLogo.vue';
+import NavFooter from '@/components/NavFooter.vue';
+import NavMain from '@/components/NavMain.vue';
+import NavUser from '@/components/NavUser.vue';
+// The Teams feature is currently disabled. Restore this import and the
+// <TeamSwitcher /> usage below to re-enable it.
+// import TeamSwitcher from '@/components/TeamSwitcher.vue';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import { index as currenciesIndex } from '@/routes/admin/currencies';
+import { index as taxesIndex } from '@/routes/admin/taxes';
+import type { NavItem } from '@/types';
+
+const dashboardUrl = computed(() => dashboard().url);
+
+const mainNavItems = computed<NavItem[]>(() => [
+    {
+        title: 'Dashboard',
+        href: dashboardUrl.value,
+        icon: LayoutGrid,
+    },
+    {
+        title: 'Currencies',
+        href: currenciesIndex().url,
+        icon: Coins,
+    },
+    {
+        title: 'Taxes',
+        href: taxesIndex().url,
+        icon: Percent,
+    },
+]);
+
+const footerNavItems: NavItem[] = [
+    {
+        title: 'Repository',
+        href: 'https://github.com/laravel/vue-starter-kit',
+        icon: FolderGit2,
+    },
+    {
+        title: 'Documentation',
+        href: 'https://laravel.com/docs/starter-kits#vue',
+        icon: BookOpen,
+    },
+];
+</script>
+
+<template>
+    <Sidebar collapsible="icon" variant="inset">
+        <SidebarHeader>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton size="lg" as-child>
+                        <Link :href="dashboardUrl">
+                            <AppLogo />
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+            <!-- The Teams feature is currently disabled. Restore the
+                 <TeamSwitcher /> usage below to re-enable it. -->
+            <!--
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <TeamSwitcher />
+                </SidebarMenuItem>
+            </SidebarMenu>
+            -->
+        </SidebarHeader>
+
+        <SidebarContent>
+            <NavMain :items="mainNavItems" />
+        </SidebarContent>
+
+        <SidebarFooter>
+            <NavFooter :items="footerNavItems" />
+            <NavUser />
+        </SidebarFooter>
+    </Sidebar>
+    <slot />
+</template>
