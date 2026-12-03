@@ -2,7 +2,9 @@
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
+// Passkeys are currently disabled (see config/fortify.php). Restore this
+// import and the <PasskeyVerify /> usage below to re-enable them.
+// import PasskeyVerify from '@/components/PasskeyVerify.vue';
 import TeamInvitationAlert from '@/components/TeamInvitationAlert.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -45,7 +47,8 @@ defineProps<{
         action="Log in"
     />
 
-    <PasskeyVerify />
+    <!-- Passkeys are currently disabled, see the import above. -->
+    <!-- <PasskeyVerify /> -->
 
     <Form
         v-bind="store.form()"

@@ -6,11 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
-import {
-    index as confirmOptions,
-    store as confirmStore,
-} from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
+// Passkeys are currently disabled (see config/fortify.php), so their routes
+// are not generated. Restore these imports and the <PasskeyVerify /> usage
+// below to re-enable them.
+// import {
+//     index as confirmOptions,
+//     store as confirmStore,
+// } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
+// import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
@@ -24,6 +27,7 @@ defineOptions({
 <template>
     <Head title="Confirm password" />
 
+    <!-- Passkeys are currently disabled, see the imports above.
     <PasskeyVerify
         :routes="{
             options: confirmOptions(),
@@ -33,6 +37,7 @@ defineOptions({
         loading-label="Confirming..."
         separator="Or confirm with password"
     />
+    -->
 
     <Form
         v-bind="store.form()"
