@@ -35,10 +35,7 @@ class CurrencyController extends Controller
      */
     public function store(SaveCurrencyRequest $request): RedirectResponse
     {
-        Currency::create([
-            ...$request->safe()->except('is_active'),
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        Currency::create($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Currency created.')]);
 
@@ -50,10 +47,7 @@ class CurrencyController extends Controller
      */
     public function update(SaveCurrencyRequest $request, Currency $currency): RedirectResponse
     {
-        $currency->update([
-            ...$request->safe()->except('is_active'),
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        $currency->update($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Currency updated.')]);
 

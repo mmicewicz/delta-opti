@@ -17,7 +17,7 @@ class TaxFactory extends Factory
      */
     public function definition(): array
     {
-        $rate = fake()->unique()->randomElement([0, 5, 8, 23]);
+        $rate = fake()->unique()->numberBetween(0, 100);
 
         return [
             'name' => "{$rate}%",

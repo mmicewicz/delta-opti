@@ -17,7 +17,7 @@ trait RedirectsToCurrentTeam
 
         // $team = $this->currentTeam($request);
         //
-        // URL::defaults(['current_team' => $team->slug]);
+        // \Illuminate\Support\Facades\URL::defaults(['current_team' => $team->slug]);
         //
         // return "/{$team->slug}{$redirect}";
     }

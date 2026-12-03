@@ -19,6 +19,16 @@ test('guests cannot access taxes', function () {
     $response->assertRedirect(route('login'));
 });
 
+test('unverified users cannot access taxes', function () {
+    $user = User::factory()->unverified()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.taxes.index'));
+
+    $response->assertRedirect(route('verification.notice'));
+});
+
 test('taxes can be created', function () {
     $user = User::factory()->create();
 

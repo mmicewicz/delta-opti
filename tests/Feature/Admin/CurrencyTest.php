@@ -19,6 +19,16 @@ test('guests cannot access currencies', function () {
     $response->assertRedirect(route('login'));
 });
 
+test('unverified users cannot access currencies', function () {
+    $user = User::factory()->unverified()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.currencies.index'));
+
+    $response->assertRedirect(route('verification.notice'));
+});
+
 test('currencies can be created', function () {
     $user = User::factory()->create();
 
@@ -78,6 +88,49 @@ test('currency codes must be unique', function () {
             'code' => 'PLN',
             'name' => 'Polski złoty',
             'symbol' => 'zł',
+        ]);
+
+    $response->assertSessionHasErrors('code');
+});
+
+test('currency codes are stored in uppercase', function () {
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->post(route('admin.currencies.store'), [
+            'code' => 'eur',
+            'name' => 'Euro',
+            'symbol' => '€',
+        ]);
+
+    $this->assertDatabaseHas('currencies', ['code' => 'EUR']);
+});
+
+test('currency code uniqueness is case insensitive', function () {
+    $user = User::factory()->create();
+    Currency::factory()->create(['code' => 'PLN']);
+
+    $response = $this
+        ->actingAs($user)
+        ->post(route('admin.currencies.store'), [
+            'code' => 'pln',
+            'name' => 'Polski złoty',
+            'symbol' => 'zł',
+        ]);
+
+    $response->assertSessionHasErrors('code');
+});
+
+test('currency codes must contain only letters', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->post(route('admin.currencies.store'), [
+            'code' => 'E1€',
+            'name' => 'Invalid',
+            'symbol' => '?',
         ]);
 
     $response->assertSessionHasErrors('code');

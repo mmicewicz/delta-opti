@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from '@lucide/vue';
+import {
+    BookOpen,
+    Coins,
+    Folder,
+    LayoutGrid,
+    Menu,
+    Percent,
+    Search,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
@@ -40,6 +48,8 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { getInitials } from '@/composables/useInitials';
 import { toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import { index as currenciesIndex } from '@/routes/admin/currencies';
+import { index as taxesIndex } from '@/routes/admin/taxes';
 import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
@@ -64,6 +74,16 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Dashboard',
         href: dashboardUrl.value,
         icon: LayoutGrid,
+    },
+    {
+        title: 'Currencies',
+        href: currenciesIndex().url,
+        icon: Coins,
+    },
+    {
+        title: 'Taxes',
+        href: taxesIndex().url,
+        icon: Percent,
     },
 ]);
 

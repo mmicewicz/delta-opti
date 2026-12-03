@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-// The Teams feature is currently disabled. Restore this import and the
-// <PendingInvitationsModal /> usage below to re-enable it (see
-// resources/js/disabled/teams/PendingInvitationsModal.vue).
+// The Teams feature is currently disabled. To re-enable it, move
+// resources/js/disabled/teams/PendingInvitationsModal.vue back to
+// resources/js/components/, then restore this import and the
+// <PendingInvitationsModal /> usage below.
 // import PendingInvitationsModal from '@/components/PendingInvitationsModal.vue';
 import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
 import { dashboard } from '@/routes';
