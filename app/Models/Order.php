@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\OrderStatus;
+use Database\Factories\OrderFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * An order placed from a cart. Buyers do not log in, so their contact,
+ * shipping and invoice data is stored on the order. The payment method and
+ * carrier names are copied, so the order still reads correctly after
+ * either is renamed or removed.
+ *
+ * @property int $id
+ * @property OrderStatus $status
+ * @property string $first_name
+ * @property string $last_name
+ * @property string $email
+ * @property string $phone
+ * @property string $shipping_address
+ * @property string $shipping_city
+ * @property string $shipping_postal_code
+ * @property string $shipping_country
+ * @property string $billing_name
+ * @property string|null $billing_company
+ * @property string|null $billing_tax_number
+ * @property string $billing_address
+ * @property string $billing_city
+ * @property string $billing_postal_code
+ * @property string $billing_country
+ * @property int|null $payment_method_id
+ * @property string $payment_method_name
+ * @property int|null $carrier_id
+ * @property string $carrier_name
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable([
+    'status',
+    'first_name',
+    'last_name',
+    'email',
+    'phone',
+    'shipping_address',
+    'shipping_city',
+    'shipping_postal_code',
+    'shipping_country',
+    'billing_name',
+    'billing_company',
+    'billing_tax_number',
+    'billing_address',
+    'billing_city',
+    'billing_postal_code',
+    'billing_country',
+    'payment_method_id',
+    'payment_method_name',
+    'carrier_id',
+    'carrier_name',
+])]
+class Order extends Model
+{
+    /** @use HasFactory<OrderFactory> */
+    use HasFactory;
+
+    /**
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => OrderStatus::Ordered->value,
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+        ];
+    }
+
+    /**
+     * Get the ordered products.
+     *
+     * @return HasMany<OrderItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Get the payment method chosen for the order.
+     *
+     * @return BelongsTo<PaymentMethod, $this>
+     */
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
+
+    /**
+     * Get the carrier chosen for the order.
+     *
+     * @return BelongsTo<Carrier, $this>
+     */
+    public function carrier(): BelongsTo
+    {
+        return $this->belongsTo(Carrier::class);
+    }
+}

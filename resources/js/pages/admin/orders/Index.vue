@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ChevronLeft, ChevronRight, Search } from '@lucide/vue';
+import { useDebounceFn } from '@vueuse/core';
+import { ref } from 'vue';
+import DataTable from '@/components/DataTable.vue';
+import Heading from '@/components/Heading.vue';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { index } from '@/routes/admin/orders';
+import type { Order, Paginated } from '@/types';
+import { createColumns } from './columns';
+
+type Props = {
+    orders: Paginated<Order>;
+    filters: { search: string };
+};
+
+const props = defineProps<Props>();
+
+const search = ref(props.filters.search);
+
+const runSearch = useDebounceFn((value: string) => {
+    router.get(index.url(), value.trim() ? { search: value.trim() } : {}, {
+        only: ['orders', 'filters'],
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
+}, 300);
+
+const updateSearch = (value: string | number) => {
+    search.value = String(value);
+    runSearch(search.value);
+};
+
+const columns = createColumns();
+</script>
+
+<template>
+    <Head title="Orders" />
+
+    <div class="flex flex-col space-y-6 p-4">
+        <Heading
+            title="Orders"
+            description="Orders placed by buyers, with the products, prices and status"
+        />
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Orders</CardTitle>
+            </CardHeader>
+            <CardContent class="space-y-4">
+                <div class="relative w-full sm:max-w-xl">
+                    <Search
+                        class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
+                        type="search"
+                        class="pl-9"
+                        placeholder="Search by buyer name or email"
+                        data-test="order-search-input"
+                        :model-value="search"
+                        @update:model-value="updateSearch"
+                    />
+                </div>
+
+                <DataTable
+                    :columns="columns"
+                    :data="orders.data"
+                    :empty-message="
+                        filters.search
+                            ? 'No orders match your search.'
+                            : 'No orders found.'
+                    "
+                />
+            </CardContent>
+            <CardFooter
+                v-if="orders.last_page > 1"
+                class="flex items-center justify-between gap-2"
+            >
+                <span class="text-sm text-muted-foreground">
+                    {{ orders.from }}–{{ orders.to }} of {{ orders.total }}
+                </span>
+                <div class="flex gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        :disabled="!orders.prev_page_url"
+                        :as="orders.prev_page_url ? Link : 'button'"
+                        :href="orders.prev_page_url ?? undefined"
+                        preserve-scroll
+                        preserve-state
+                    >
+                        <ChevronLeft /> Previous
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        :disabled="!orders.next_page_url"
+                        :as="orders.next_page_url ? Link : 'button'"
+                        :href="orders.next_page_url ?? undefined"
+                        preserve-scroll
+                        preserve-state
+                    >
+                        Next <ChevronRight />
+                    </Button>
+                </div>
+            </CardFooter>
+        </Card>
+    </div>
+</template>

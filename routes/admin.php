@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\CarrierController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExchangeRateController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\ProductController;
@@ -53,6 +55,10 @@ Route::prefix('admin')
             Route::patch('products/{product}', [ProductController::class, 'update'])->name('products.update');
             Route::delete('products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
             Route::get('products/{product}/currencies/{currency}/prices', [ProductPriceController::class, 'index'])->name('products.prices.index');
+
+            Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+
+            Route::get('carts', [CartController::class, 'index'])->name('carts.index');
 
             Route::get('exchange-rates', ExchangeRateController::class)->name('exchange-rates.index');
         });

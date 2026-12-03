@@ -10,6 +10,8 @@ import {
     MapPin,
     Package,
     Percent,
+    ReceiptText,
+    ShoppingCart,
     Truck,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -31,8 +33,10 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as carriersIndex } from '@/routes/admin/carriers';
+import { index as cartsIndex } from '@/routes/admin/carts';
 import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as currenciesIndex } from '@/routes/admin/currencies';
+import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as paymentMethodsIndex } from '@/routes/admin/payment-methods';
 import { index as placesIndex } from '@/routes/admin/places';
 import { index as productsIndex } from '@/routes/admin/products';
@@ -46,6 +50,16 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Dashboard',
         href: dashboardUrl.value,
         icon: LayoutGrid,
+    },
+    {
+        title: 'Orders',
+        href: ordersIndex().url,
+        icon: ReceiptText,
+    },
+    {
+        title: 'Carts',
+        href: cartsIndex().url,
+        icon: ShoppingCart,
     },
     {
         title: 'Products',
