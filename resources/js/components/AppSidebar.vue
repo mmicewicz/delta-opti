@@ -3,10 +3,12 @@ import { Link } from '@inertiajs/vue3';
 import {
     BookOpen,
     Coins,
+    CreditCard,
     FolderGit2,
     LayoutGrid,
     MapPin,
     Percent,
+    Truck,
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -26,7 +28,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as carriersIndex } from '@/routes/admin/carriers';
 import { index as currenciesIndex } from '@/routes/admin/currencies';
+import { index as paymentMethodsIndex } from '@/routes/admin/payment-methods';
 import { index as placesIndex } from '@/routes/admin/places';
 import { index as taxesIndex } from '@/routes/admin/taxes';
 import type { NavItem } from '@/types';
@@ -53,6 +57,16 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Places',
         href: placesIndex().url,
         icon: MapPin,
+    },
+    {
+        title: 'Payment methods',
+        href: paymentMethodsIndex().url,
+        icon: CreditCard,
+    },
+    {
+        title: 'Carriers',
+        href: carriersIndex().url,
+        icon: Truck,
     },
 ]);
 
