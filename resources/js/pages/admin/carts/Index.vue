@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
+import { ref } from 'vue';
+import CartDeleteDialog from '@/components/admin/CartDeleteDialog.vue';
+import CartDetailsDialog from '@/components/admin/CartDetailsDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -11,16 +14,34 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import type { Cart, Paginated } from '@/types';
+import type { CartListItem, Paginated } from '@/types';
 import { createColumns } from './columns';
 
 type Props = {
-    carts: Paginated<Cart>;
+    carts: Paginated<CartListItem>;
 };
 
 defineProps<Props>();
 
-const columns = createColumns();
+const detailsDialogOpen = ref(false);
+const deleteDialogOpen = ref(false);
+const cartShownId = ref<number | null>(null);
+const cartDeleting = ref<CartListItem | null>(null);
+
+const openDetailsDialog = (cart: CartListItem) => {
+    cartShownId.value = cart.id;
+    detailsDialogOpen.value = true;
+};
+
+const openDeleteDialog = (cart: CartListItem) => {
+    cartDeleting.value = cart;
+    deleteDialogOpen.value = true;
+};
+
+const columns = createColumns({
+    onShow: openDetailsDialog,
+    onDelete: openDeleteDialog,
+});
 </script>
 
 <template>
@@ -40,6 +61,7 @@ const columns = createColumns();
                 <DataTable
                     :columns="columns"
                     :data="carts.data"
+                    :on-row-click="openDetailsDialog"
                     empty-message="No carts found."
                 />
             </CardContent>
@@ -77,4 +99,11 @@ const columns = createColumns();
             </CardFooter>
         </Card>
     </div>
+
+    <CartDetailsDialog
+        v-model:open="detailsDialogOpen"
+        :cart-id="cartShownId"
+    />
+
+    <CartDeleteDialog v-model:open="deleteDialogOpen" :cart="cartDeleting" />
 </template>

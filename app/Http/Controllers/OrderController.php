@@ -2,7 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Orders\DeleteOrder;
+use App\Actions\Orders\UpdateOrderStatus;
+use App\Enums\OrderStatus;
+use App\Http\Requests\Orders\UpdateOrderStatusRequest;
+use App\Models\Order;
 use App\Queries\Orders\ListOrders;
+use App\Queries\Orders\ShowOrder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,6 +27,40 @@ class OrderController extends Controller
         return Inertia::render('admin/orders/Index', [
             'orders' => $listOrders->handle($search !== '' ? $search : null),
             'filters' => ['search' => $search],
+            'statuses' => OrderStatus::options(),
         ]);
+    }
+
+    /**
+     * Return the full order as JSON, so the listing can show its details
+     * in a dialog without loading them for every row.
+     */
+    public function show(Order $order, ShowOrder $showOrder): JsonResponse
+    {
+        return response()->json($showOrder->handle($order));
+    }
+
+    /**
+     * Change the status of the specified order by hand.
+     */
+    public function updateStatus(UpdateOrderStatusRequest $request, Order $order, UpdateOrderStatus $updateOrderStatus): RedirectResponse
+    {
+        $updateOrderStatus->handle($order, $request->status());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Order status updated.')]);
+
+        return back();
+    }
+
+    /**
+     * Remove the specified order.
+     */
+    public function destroy(Order $order, DeleteOrder $deleteOrder): RedirectResponse
+    {
+        $deleteOrder->handle($order);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Order deleted.')]);
+
+        return back();
     }
 }

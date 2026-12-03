@@ -3,6 +3,8 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Search } from '@lucide/vue';
 import { useDebounceFn } from '@vueuse/core';
 import { ref } from 'vue';
+import OrderDeleteDialog from '@/components/admin/OrderDeleteDialog.vue';
+import OrderDetailsDialog from '@/components/admin/OrderDetailsDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -15,12 +17,13 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { index } from '@/routes/admin/orders';
-import type { Order, Paginated } from '@/types';
+import type { OrderListItem, OrderStatusOption, Paginated } from '@/types';
 import { createColumns } from './columns';
 
 type Props = {
-    orders: Paginated<Order>;
+    orders: Paginated<OrderListItem>;
     filters: { search: string };
+    statuses: OrderStatusOption[];
 };
 
 const props = defineProps<Props>();
@@ -41,7 +44,25 @@ const updateSearch = (value: string | number) => {
     runSearch(search.value);
 };
 
-const columns = createColumns();
+const detailsDialogOpen = ref(false);
+const deleteDialogOpen = ref(false);
+const orderShownId = ref<number | null>(null);
+const orderDeleting = ref<OrderListItem | null>(null);
+
+const openDetailsDialog = (order: OrderListItem) => {
+    orderShownId.value = order.id;
+    detailsDialogOpen.value = true;
+};
+
+const openDeleteDialog = (order: OrderListItem) => {
+    orderDeleting.value = order;
+    deleteDialogOpen.value = true;
+};
+
+const columns = createColumns({
+    onShow: openDetailsDialog,
+    onDelete: openDeleteDialog,
+});
 </script>
 
 <template>
@@ -75,6 +96,7 @@ const columns = createColumns();
                 <DataTable
                     :columns="columns"
                     :data="orders.data"
+                    :on-row-click="openDetailsDialog"
                     :empty-message="
                         filters.search
                             ? 'No orders match your search.'
@@ -116,4 +138,12 @@ const columns = createColumns();
             </CardFooter>
         </Card>
     </div>
+
+    <OrderDetailsDialog
+        v-model:open="detailsDialogOpen"
+        :order-id="orderShownId"
+        :statuses="statuses"
+    />
+
+    <OrderDeleteDialog v-model:open="deleteDialogOpen" :order="orderDeleting" />
 </template>
