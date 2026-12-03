@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import ProductPrices from '@/components/admin/ProductPrices.vue';
 import ProductStocks from '@/components/admin/ProductStocks.vue';
 import InputError from '@/components/InputError.vue';
+import TreeView from '@/components/TreeView.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -21,7 +22,15 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { store, update } from '@/routes/admin/products';
-import type { Place, PriceCurrency, Product, ProductImage, Tax } from '@/types';
+import type {
+    Category,
+    Place,
+    PriceCurrency,
+    Product,
+    ProductImage,
+    Tax,
+    TreeViewNode,
+} from '@/types';
 
 type Props = {
     open: boolean;
@@ -29,6 +38,7 @@ type Props = {
     places: Place[];
     taxes: Tax[];
     currencies: PriceCurrency[];
+    categories: Category[];
 };
 
 type NewImage = {
@@ -48,8 +58,22 @@ const activeTab = ref('general');
 const keptImages = ref<ProductImage[]>([]);
 const newImages = ref<NewImage[]>([]);
 const fileInput = ref<HTMLInputElement | null>(null);
+const defaultCategoryId = ref<number | null>(null);
 
 const isEditing = computed(() => props.product !== null);
+
+/**
+ * Categories are flat for now; once they can be nested, their children go
+ * into the nodes and the tree shows them.
+ */
+const categoryNodes = computed<TreeViewNode[]>(() =>
+    props.categories.map((category) => ({
+        id: category.id,
+        label: category.name,
+        badge: category.isActive ? undefined : 'Inactive',
+        muted: !category.isActive,
+    })),
+);
 
 const imagesCount = computed(
     () => keptImages.value.length + newImages.value.length,
@@ -142,6 +166,7 @@ watch(
         if (open) {
             releasePreviews();
             keptImages.value = [...(props.product?.images ?? [])];
+            defaultCategoryId.value = props.product?.defaultCategoryId ?? null;
             activeTab.value = 'general';
             formKey.value++;
         }
@@ -393,6 +418,28 @@ onBeforeUnmount(releasePreviews);
                                             Show on the home page
                                         </Label>
                                     </div>
+                                </div>
+
+                                <div class="grid gap-2">
+                                    <Label>Default category</Label>
+                                    <div
+                                        class="max-h-56 overflow-y-auto rounded-md border p-1"
+                                        data-test="product-default-category-tree"
+                                    >
+                                        <TreeView
+                                            v-model="defaultCategoryId"
+                                            name="default_category_id"
+                                            :nodes="categoryNodes"
+                                            empty-message="No categories yet."
+                                        />
+                                    </div>
+                                    <p class="text-xs text-muted-foreground">
+                                        The main category the product is shown
+                                        in. Click it again to clear.
+                                    </p>
+                                    <InputError
+                                        :message="errors.default_category_id"
+                                    />
                                 </div>
                             </div>
                         </div>

@@ -10,7 +10,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
-import type { DefaultCurrency, Place, Product } from '@/types';
+import type { Category, DefaultCurrency, Place, Product } from '@/types';
 
 /**
  * Which amount of the current price the list shows.
@@ -19,6 +19,7 @@ export type PriceType = 'net' | 'gross';
 
 type ColumnActions = {
     places: Place[];
+    categories: Category[];
     defaultCurrency: DefaultCurrency | null;
     priceType: PriceType;
     onEdit: (product: Product) => void;
@@ -29,12 +30,16 @@ const quantityFormatter = new Intl.NumberFormat(MONEY_LOCALE);
 
 export function createColumns({
     places,
+    categories,
     defaultCurrency,
     priceType,
     onEdit,
     onDelete,
 }: ColumnActions): ColumnDef<Product>[] {
     const placeNames = new Map(places.map((place) => [place.id, place.name]));
+    const categoryNames = new Map(
+        categories.map((category) => [category.id, category.name]),
+    );
 
     return [
         {
@@ -89,6 +94,21 @@ export function createColumns({
             header: 'SKU',
             cell: ({ row }) =>
                 h('span', { class: 'font-mono text-sm' }, row.original.sku),
+        },
+        {
+            id: 'defaultCategory',
+            header: 'Category',
+            cell: ({ row }) => {
+                const categoryId = row.original.defaultCategoryId;
+                const name =
+                    categoryId !== null ? categoryNames.get(categoryId) : null;
+
+                return h(
+                    'span',
+                    { class: name ? 'text-sm' : 'text-muted-foreground' },
+                    name ?? '—',
+                );
+            },
         },
         {
             id: 'price',

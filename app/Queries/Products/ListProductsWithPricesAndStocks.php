@@ -20,7 +20,7 @@ class ListProductsWithPricesAndStocks
      * reads, so each can be cached on its own; this query only joins them
      * for one page of the admin listing.
      *
-     * @return LengthAwarePaginator<int, array{id: int, name: string, sku: string, slug: string, shortDescription: string|null, description: string|null, images: list<array{path: string, url: string}>, isPromotion: bool, isFeatured: bool, currentPrices: list<array{currencyId: int, taxId: int|null, taxRate: int, net: int, gross: int, createdAt: string|null}>, stocks: list<array{placeId: int, quantity: int}>}>
+     * @return LengthAwarePaginator<int, array{id: int, defaultCategoryId: int|null, name: string, sku: string, slug: string, shortDescription: string|null, description: string|null, images: list<array{path: string, url: string}>, isPromotion: bool, isFeatured: bool, currentPrices: list<array{currencyId: int, taxId: int|null, taxRate: int, net: int, gross: int, createdAt: string|null}>, stocks: list<array{placeId: int, quantity: int}>}>
      */
     public function handle(?string $search = null, int $perPage = 15): LengthAwarePaginator
     {

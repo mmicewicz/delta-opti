@@ -20,7 +20,14 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { index } from '@/routes/admin/products';
 import { useMoney } from '@/composables/useMoney';
-import type { Paginated, Place, PriceCurrency, Product, Tax } from '@/types';
+import type {
+    Category,
+    Paginated,
+    Place,
+    PriceCurrency,
+    Product,
+    Tax,
+} from '@/types';
 import type { PriceType } from './columns';
 import { createColumns } from './columns';
 
@@ -30,6 +37,7 @@ type Props = {
     places: Place[];
     taxes: Tax[];
     currencies: PriceCurrency[];
+    categories: Category[];
 };
 
 const props = defineProps<Props>();
@@ -89,6 +97,7 @@ const openDeleteDialog = (product: Product) => {
 const columns = computed(() =>
     createColumns({
         places: props.places,
+        categories: props.categories,
         defaultCurrency: defaultCurrency.value,
         priceType: priceType.value,
         onEdit: openEditDialog,
@@ -222,6 +231,7 @@ const columns = computed(() =>
         :places="places"
         :taxes="taxes"
         :currencies="currencies"
+        :categories="categories"
     />
 
     <ProductDeleteDialog

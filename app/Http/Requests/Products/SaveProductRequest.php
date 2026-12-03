@@ -78,6 +78,7 @@ class SaveProductRequest extends FormRequest
         $product = $this->route('product');
 
         return [
+            'default_category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'sku' => [
                 'required',
@@ -135,6 +136,7 @@ class SaveProductRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'default_category_id' => 'default category',
             'prices.*.currency_id' => 'currency',
             'prices.*.tax_id' => 'VAT rate',
             'prices.*.net' => 'net price',
@@ -156,6 +158,7 @@ class SaveProductRequest extends FormRequest
         $newImages = array_values($this->file('images', []));
 
         return new ProductData(
+            defaultCategoryId: $this->filled('default_category_id') ? $this->integer('default_category_id') : null,
             name: $this->string('name')->toString(),
             sku: $this->string('sku')->toString(),
             slug: $this->string('slug')->toString(),

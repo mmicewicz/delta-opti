@@ -5,6 +5,7 @@ import {
     Coins,
     CreditCard,
     FolderGit2,
+    FolderTree,
     LayoutGrid,
     MapPin,
     Package,
@@ -30,6 +31,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as carriersIndex } from '@/routes/admin/carriers';
+import { index as categoriesIndex } from '@/routes/admin/categories';
 import { index as currenciesIndex } from '@/routes/admin/currencies';
 import { index as paymentMethodsIndex } from '@/routes/admin/payment-methods';
 import { index as placesIndex } from '@/routes/admin/places';
@@ -49,6 +51,11 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Products',
         href: productsIndex().url,
         icon: Package,
+    },
+    {
+        title: 'Categories',
+        href: categoriesIndex().url,
+        icon: FolderTree,
     },
     {
         title: 'Currencies',

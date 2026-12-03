@@ -12,7 +12,7 @@ class ListProducts
      * for the admin listing. Prices are not part of it: they change on
      * their own and are read by a separate query.
      *
-     * @return LengthAwarePaginator<int, array{id: int, name: string, sku: string, slug: string, shortDescription: string|null, description: string|null, images: list<array{path: string, url: string}>, isPromotion: bool, isFeatured: bool}>
+     * @return LengthAwarePaginator<int, array{id: int, defaultCategoryId: int|null, name: string, sku: string, slug: string, shortDescription: string|null, description: string|null, images: list<array{path: string, url: string}>, isPromotion: bool, isFeatured: bool}>
      */
     public function handle(?string $search = null, int $perPage = 15): LengthAwarePaginator
     {
@@ -28,6 +28,7 @@ class ListProducts
             ->withQueryString()
             ->through(fn (Product $product): array => [
                 'id' => $product->id,
+                'defaultCategoryId' => $product->default_category_id,
                 'name' => $product->name,
                 'sku' => $product->sku,
                 'slug' => $product->slug,

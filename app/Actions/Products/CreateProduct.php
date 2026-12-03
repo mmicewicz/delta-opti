@@ -25,6 +25,7 @@ class CreateProduct
 
         return DB::transaction(function () use ($data, $images): Product {
             $product = Product::create([
+                'default_category_id' => $data->defaultCategoryId,
                 'name' => $data->name,
                 'sku' => $data->sku,
                 'slug' => $data->slug,

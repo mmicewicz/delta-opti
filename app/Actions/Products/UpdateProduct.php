@@ -29,6 +29,7 @@ class UpdateProduct
 
         DB::transaction(function () use ($product, $data, $newImages): void {
             $product->update([
+                'default_category_id' => $data->defaultCategoryId,
                 'name' => $data->name,
                 'sku' => $data->sku,
                 'slug' => $data->slug,
