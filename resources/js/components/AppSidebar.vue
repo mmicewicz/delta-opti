@@ -7,6 +7,7 @@ import {
     FolderGit2,
     LayoutGrid,
     MapPin,
+    Package,
     Percent,
     Truck,
 } from '@lucide/vue';
@@ -32,6 +33,7 @@ import { index as carriersIndex } from '@/routes/admin/carriers';
 import { index as currenciesIndex } from '@/routes/admin/currencies';
 import { index as paymentMethodsIndex } from '@/routes/admin/payment-methods';
 import { index as placesIndex } from '@/routes/admin/places';
+import { index as productsIndex } from '@/routes/admin/products';
 import { index as taxesIndex } from '@/routes/admin/taxes';
 import type { NavItem } from '@/types';
 
@@ -42,6 +44,11 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Dashboard',
         href: dashboardUrl.value,
         icon: LayoutGrid,
+    },
+    {
+        title: 'Products',
+        href: productsIndex().url,
+        icon: Package,
     },
     {
         title: 'Currencies',

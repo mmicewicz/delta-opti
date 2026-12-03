@@ -55,11 +55,16 @@ export function createColumns({
             accessorKey: 'isActive',
             header: 'Status',
             cell: ({ row }) =>
-                h(
-                    Badge,
-                    { variant: row.getValue('isActive') ? 'secondary' : 'outline' },
-                    () => (row.getValue('isActive') ? 'Active' : 'Inactive'),
-                ),
+                h('div', { class: 'flex gap-1' }, [
+                    h(
+                        Badge,
+                        { variant: row.original.isActive ? 'secondary' : 'outline' },
+                        () => (row.original.isActive ? 'Active' : 'Inactive'),
+                    ),
+                    row.original.isDefault
+                        ? h(Badge, {}, () => 'Default')
+                        : null,
+                ]),
         },
         {
             id: 'actions',

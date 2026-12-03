@@ -4,7 +4,21 @@ export type Currency = {
     name: string;
     symbol: string;
     isActive: boolean;
+    isDefault: boolean;
 };
+
+/**
+ * The default currency, shared with every page.
+ */
+export type DefaultCurrency = Pick<Currency, 'id' | 'code' | 'name' | 'symbol'>;
+
+/**
+ * An active currency a product can be priced in.
+ */
+export type PriceCurrency = Pick<
+    Currency,
+    'id' | 'code' | 'name' | 'symbol' | 'isDefault'
+>;
 
 export type Tax = {
     id: number;
@@ -35,4 +49,71 @@ export type Carrier = {
     name: string;
     logoUrl: string;
     isActive: boolean;
+};
+
+export type ProductImage = {
+    path: string;
+    url: string;
+};
+
+/**
+ * Amounts are whole numbers in the currency's minor unit (grosze).
+ */
+export type ProductCurrentPrice = {
+    currencyId: number;
+    taxId: number | null;
+    taxRate: number;
+    net: number;
+    gross: number;
+    createdAt: string | null;
+};
+
+/**
+ * How many pieces of a product a place holds.
+ */
+export type ProductStock = {
+    placeId: number;
+    quantity: number;
+};
+
+export type Product = {
+    id: number;
+    name: string;
+    sku: string;
+    slug: string;
+    shortDescription: string | null;
+    description: string | null;
+    images: ProductImage[];
+    isPromotion: boolean;
+    isFeatured: boolean;
+    currentPrices: ProductCurrentPrice[];
+    stocks: ProductStock[];
+};
+
+/**
+ * Amounts are whole numbers in the currency's minor unit (grosze).
+ */
+export type ProductPriceHistoryEntry = {
+    id: number;
+    taxRate: number;
+    net: number;
+    gross: number;
+    createdAt: string | null;
+};
+
+export type ExchangeRates = {
+    date: string;
+    rates: Record<string, number>;
+};
+
+export type Paginated<T> = {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 };

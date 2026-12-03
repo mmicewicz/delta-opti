@@ -53,6 +53,7 @@ test('currencies can be created', function () {
 
 test('currencies default to inactive when the active checkbox is omitted', function () {
     $user = User::factory()->create();
+    Currency::factory()->default()->create();
 
     $this
         ->actingAs($user)
@@ -185,4 +186,106 @@ test('currencies can be deleted', function () {
     $this->assertDatabaseMissing('currencies', [
         'id' => $currency->id,
     ]);
+});
+
+test('the first currency becomes the default one', function () {
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->post(route('admin.currencies.store'), [
+            'code' => 'PLN',
+            'name' => 'Polski złoty',
+            'symbol' => 'zł',
+        ]);
+
+    $this->assertDatabaseHas('currencies', [
+        'code' => 'PLN',
+        'is_default' => true,
+        'is_active' => true,
+    ]);
+});
+
+test('a currency added next to the default one is not the default', function () {
+    $user = User::factory()->create();
+    Currency::factory()->default()->create(['code' => 'PLN']);
+
+    $this
+        ->actingAs($user)
+        ->post(route('admin.currencies.store'), [
+            'code' => 'EUR',
+            'name' => 'Euro',
+            'symbol' => '€',
+            'is_active' => 'on',
+        ]);
+
+    $this->assertDatabaseHas('currencies', ['code' => 'EUR', 'is_default' => false]);
+    $this->assertDatabaseHas('currencies', ['code' => 'PLN', 'is_default' => true]);
+});
+
+test('making a currency the default one takes the role from the previous default', function () {
+    $user = User::factory()->create();
+    $previousDefault = Currency::factory()->default()->create();
+    $currency = Currency::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->patch(route('admin.currencies.update', $currency), [
+            'code' => $currency->code,
+            'name' => $currency->name,
+            'symbol' => $currency->symbol,
+            'is_active' => 'on',
+            'is_default' => 'on',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($currency->fresh()->is_default)->toBeTrue()
+        ->and($previousDefault->fresh()->is_default)->toBeFalse()
+        ->and(Currency::query()->where('is_default', true)->count())->toBe(1);
+});
+
+test('the default currency must be active', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->post(route('admin.currencies.store'), [
+            'code' => 'EUR',
+            'name' => 'Euro',
+            'symbol' => '€',
+            'is_default' => 'on',
+        ]);
+
+    $response->assertSessionHasErrors('is_active');
+});
+
+test('the default currency cannot stop being the default one on its own', function () {
+    $user = User::factory()->create();
+    $currency = Currency::factory()->default()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.currencies.update', $currency), [
+            'code' => $currency->code,
+            'name' => $currency->name,
+            'symbol' => $currency->symbol,
+            'is_active' => 'on',
+        ]);
+
+    $response->assertSessionHasErrors('is_default');
+    expect($currency->fresh()->is_default)->toBeTrue();
+});
+
+test('deleting the default currency makes an active currency the default one', function () {
+    $user = User::factory()->create();
+    $default = Currency::factory()->default()->create(['code' => 'PLN']);
+    Currency::factory()->inactive()->create(['code' => 'CHF']);
+    $active = Currency::factory()->create(['code' => 'USD']);
+
+    $this
+        ->actingAs($user)
+        ->delete(route('admin.currencies.destroy', $default));
+
+    expect($active->fresh()->is_default)->toBeTrue()
+        ->and(Currency::query()->where('is_default', true)->count())->toBe(1);
 });

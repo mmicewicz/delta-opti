@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ProductFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $sku
+ * @property string $slug
+ * @property string|null $short_description
+ * @property string|null $description
+ * @property list<string>|null $images
+ * @property bool $is_promotion
+ * @property bool $is_featured
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['name', 'sku', 'slug', 'short_description', 'description', 'images', 'is_promotion', 'is_featured'])]
+class Product extends Model
+{
+    /** @use HasFactory<ProductFactory> */
+    use HasFactory;
+
+    /**
+     * The disk product images are stored on.
+     */
+    public const string IMAGES_DISK = 'public';
+
+    /**
+     * The directory product images are stored in.
+     */
+    public const string IMAGES_DIRECTORY = 'products';
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'images' => 'array',
+            'is_promotion' => 'boolean',
+            'is_featured' => 'boolean',
+        ];
+    }
+
+    /**
+     * Get the full price history of the product, in every currency.
+     *
+     * @return HasMany<ProductPrice, $this>
+     */
+    public function prices(): HasMany
+    {
+        return $this->hasMany(ProductPrice::class);
+    }
+
+    /**
+     * Get the stock of the product in each place.
+     *
+     * @return HasMany<ProductStock, $this>
+     */
+    public function stocks(): HasMany
+    {
+        return $this->hasMany(ProductStock::class);
+    }
+
+    /**
+     * Get the stored images with their public URLs.
+     *
+     * @return list<array{path: string, url: string}>
+     */
+    public function imagesWithUrls(): array
+    {
+        $disk = Storage::disk(self::IMAGES_DISK);
+
+        return array_map(
+            fn (string $path): array => ['path' => $path, 'url' => $disk->url($path)],
+            $this->images ?? [],
+        );
+    }
+}

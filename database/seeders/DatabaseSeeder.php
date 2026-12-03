@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
             PlaceSeeder::class,
             PaymentMethodSeeder::class,
             CarrierSeeder::class,
+            ProductSeeder::class,
         ]);
     }
 }

@@ -1,0 +1,205 @@
+import type { ColumnDef } from '@tanstack/vue-table';
+import { ImageOff, MoreHorizontal } from '@lucide/vue';
+import { h } from 'vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
+import type { DefaultCurrency, Place, Product } from '@/types';
+
+/**
+ * Which amount of the current price the list shows.
+ */
+export type PriceType = 'net' | 'gross';
+
+type ColumnActions = {
+    places: Place[];
+    defaultCurrency: DefaultCurrency | null;
+    priceType: PriceType;
+    onEdit: (product: Product) => void;
+    onDelete: (product: Product) => void;
+};
+
+const quantityFormatter = new Intl.NumberFormat(MONEY_LOCALE);
+
+export function createColumns({
+    places,
+    defaultCurrency,
+    priceType,
+    onEdit,
+    onDelete,
+}: ColumnActions): ColumnDef<Product>[] {
+    const placeNames = new Map(places.map((place) => [place.id, place.name]));
+
+    return [
+        {
+            id: 'image',
+            header: '',
+            cell: ({ row }) => {
+                const image = row.original.images[0];
+
+                return h(
+                    'div',
+                    {
+                        class: 'flex size-10 items-center justify-center overflow-hidden rounded-md border bg-muted',
+                    },
+                    image
+                        ? h('img', {
+                              src: image.url,
+                              alt: '',
+                              class: 'size-full object-cover',
+                          })
+                        : h(ImageOff, {
+                              class: 'size-4 text-muted-foreground',
+                          }),
+                );
+            },
+        },
+        {
+            accessorKey: 'name',
+            header: 'Name',
+            cell: ({ row }) =>
+                h('div', { class: 'space-y-1' }, [
+                    h('div', { class: 'font-medium' }, row.original.name),
+                    h('div', { class: 'flex gap-1' }, [
+                        row.original.isPromotion
+                            ? h(
+                                  Badge,
+                                  { variant: 'destructive' },
+                                  () => 'Promotion',
+                              )
+                            : null,
+                        row.original.isFeatured
+                            ? h(
+                                  Badge,
+                                  { variant: 'secondary' },
+                                  () => 'Home page',
+                              )
+                            : null,
+                    ]),
+                ]),
+        },
+        {
+            accessorKey: 'sku',
+            header: 'SKU',
+            cell: ({ row }) =>
+                h('span', { class: 'font-mono text-sm' }, row.original.sku),
+        },
+        {
+            id: 'price',
+            header: () => {
+                const label =
+                    priceType === 'gross' ? 'Gross price' : 'Net price';
+
+                return h(
+                    'div',
+                    { class: 'text-right' },
+                    defaultCurrency
+                        ? `${label} (${defaultCurrency.code})`
+                        : label,
+                );
+            },
+            cell: ({ row }) => {
+                const price = row.original.currentPrices.find(
+                    (currentPrice) =>
+                        currentPrice.currencyId === defaultCurrency?.id,
+                );
+
+                if (!defaultCurrency || !price) {
+                    return h(
+                        'div',
+                        { class: 'text-right text-muted-foreground' },
+                        '—',
+                    );
+                }
+
+                return h(
+                    'div',
+                    {
+                        class: 'text-right tabular-nums whitespace-nowrap',
+                        'data-test': 'product-price',
+                    },
+                    formatMoney(
+                        priceType === 'gross' ? price.gross : price.net,
+                        defaultCurrency.code,
+                    ),
+                );
+            },
+        },
+        {
+            id: 'stock',
+            header: () => h('div', { class: 'text-right' }, 'Stock'),
+            cell: ({ row }) => {
+                const stocks = row.original.stocks;
+                const total = stocks.reduce(
+                    (sum, stock) => sum + stock.quantity,
+                    0,
+                );
+
+                return h(
+                    'div',
+                    {
+                        class: [
+                            'text-right font-medium tabular-nums',
+                            { 'text-destructive': !total },
+                        ],
+                        title: stocks
+                            .map(
+                                (stock) =>
+                                    `${placeNames.get(stock.placeId) ?? '—'}: ${quantityFormatter.format(stock.quantity)}`,
+                            )
+                            .join('\n'),
+                    },
+                    quantityFormatter.format(total),
+                );
+            },
+        },
+        {
+            id: 'actions',
+            header: () => h('div', { class: 'text-right' }, 'Options'),
+            cell: ({ row }) => {
+                const product = row.original;
+
+                return h('div', { class: 'flex justify-end' }, [
+                    h(DropdownMenu, {}, () => [
+                        h(DropdownMenuTrigger, { asChild: true }, () =>
+                            h(
+                                Button,
+                                {
+                                    variant: 'ghost',
+                                    size: 'icon',
+                                    'data-test': 'product-row-actions',
+                                },
+                                () => h(MoreHorizontal, { class: 'h-4 w-4' }),
+                            ),
+                        ),
+                        h(DropdownMenuContent, { align: 'end' }, () => [
+                            h(
+                                DropdownMenuItem,
+                                {
+                                    'data-test': 'product-edit-action',
+                                    onClick: () => onEdit(product),
+                                },
+                                () => 'Edit',
+                            ),
+                            h(
+                                DropdownMenuItem,
+                                {
+                                    'data-test': 'product-delete-action',
+                                    variant: 'destructive',
+                                    onClick: () => onDelete(product),
+                                },
+                                () => 'Delete',
+                            ),
+                        ]),
+                    ]),
+                ]);
+            },
+        },
+    ];
+}

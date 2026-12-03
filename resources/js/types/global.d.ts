@@ -1,4 +1,5 @@
 import type { Directive } from 'vue';
+import type { DefaultCurrency } from '@/types/admin';
 import type { Auth } from '@/types/auth';
 import type { Team } from '@/types/teams';
 
@@ -23,6 +24,7 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             currentTeam: Team | null;
             teams: Team[];
+            defaultCurrency: DefaultCurrency | null;
             [key: string]: unknown;
         };
     }

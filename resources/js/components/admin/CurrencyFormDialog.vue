@@ -52,9 +52,7 @@ watch(
             <Form
                 :key="formKey"
                 v-bind="
-                    isEditing
-                        ? update.form(props.currency!.id)
-                        : store.form()
+                    isEditing ? update.form(props.currency!.id) : store.form()
                 "
                 class="space-y-6"
                 v-slot="{ errors, processing }"
@@ -122,6 +120,24 @@ watch(
                         :default-value="props.currency?.isActive ?? true"
                     />
                     <Label for="is_active">Active</Label>
+                </div>
+                <InputError :message="errors.is_active" />
+
+                <div class="grid gap-1">
+                    <div class="flex items-center gap-2">
+                        <Checkbox
+                            id="is_default"
+                            name="is_default"
+                            data-test="currency-is-default-input"
+                            :default-value="props.currency?.isDefault ?? false"
+                        />
+                        <Label for="is_default">Default currency</Label>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        Prices are entered and shown in the default currency.
+                        Only one currency can be the default one.
+                    </p>
+                    <InputError :message="errors.is_default" />
                 </div>
 
                 <DialogFooter class="gap-2">

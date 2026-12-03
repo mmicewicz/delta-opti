@@ -22,11 +22,28 @@ type Props = {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
     emptyMessage?: string;
+    /** Called when a row is clicked anywhere outside its own controls. */
+    onRowClick?: (row: TData) => void;
 };
 
 const props = withDefaults(defineProps<Props>(), {
     emptyMessage: 'No results.',
+    onRowClick: undefined,
 });
+
+const INTERACTIVE_ELEMENTS =
+    'a, button, input, select, textarea, label, [role="menuitem"]';
+
+const handleRowClick = (event: MouseEvent, row: TData) => {
+    if (
+        event.target instanceof Element &&
+        event.target.closest(INTERACTIVE_ELEMENTS)
+    ) {
+        return;
+    }
+
+    props.onRowClick?.(row);
+};
 
 const sorting = ref<SortingState>([]);
 
@@ -77,8 +94,13 @@ const table = useVueTable({
                 <TableRow
                     v-for="row in table.getRowModel().rows"
                     :key="row.id"
+                    :class="{ 'cursor-pointer': onRowClick }"
+                    @click="handleRowClick($event, row.original)"
                 >
-                    <TableCell v-for="cell in row.getVisibleCells()" :key="cell.id">
+                    <TableCell
+                        v-for="cell in row.getVisibleCells()"
+                        :key="cell.id"
+                    >
                         <FlexRender
                             :render="cell.column.columnDef.cell"
                             :props="cell.getContext()"

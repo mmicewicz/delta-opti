@@ -3,8 +3,11 @@
 use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\PlaceController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductPriceController;
 use App\Http\Controllers\TaxController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +41,14 @@ Route::prefix('admin')
             Route::post('carriers', [CarrierController::class, 'store'])->name('carriers.store');
             Route::patch('carriers/{carrier}', [CarrierController::class, 'update'])->name('carriers.update');
             Route::delete('carriers/{carrier}', [CarrierController::class, 'destroy'])->name('carriers.destroy');
+
+            Route::get('products', [ProductController::class, 'index'])->name('products.index');
+            Route::post('products', [ProductController::class, 'store'])->name('products.store');
+            Route::patch('products/{product}', [ProductController::class, 'update'])->name('products.update');
+            Route::delete('products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+            Route::get('products/{product}/currencies/{currency}/prices', [ProductPriceController::class, 'index'])->name('products.prices.index');
+
+            Route::get('exchange-rates', ExchangeRateController::class)->name('exchange-rates.index');
         });
     });
 

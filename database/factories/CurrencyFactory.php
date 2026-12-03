@@ -26,6 +26,17 @@ class CurrencyFactory extends Factory
     }
 
     /**
+     * Indicate that the currency is the default one.
+     */
+    public function default(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => true,
+            'is_default' => true,
+        ]);
+    }
+
+    /**
      * Indicate that the currency is inactive.
      */
     public function inactive(): static

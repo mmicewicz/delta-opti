@@ -3,14 +3,33 @@
 namespace App\Actions\Currencies;
 
 use App\Models\Currency;
+use Illuminate\Support\Facades\DB;
 
 class DeleteCurrency
 {
+    public function __construct(private SetDefaultCurrency $setDefaultCurrency) {}
+
     /**
-     * Delete the given currency.
+     * Delete the given currency. When it was the default one, another
+     * currency (an active one first) takes over that role.
      */
     public function handle(Currency $currency): void
     {
-        $currency->delete();
+        DB::transaction(function () use ($currency): void {
+            $currency->delete();
+
+            if (! $currency->is_default) {
+                return;
+            }
+
+            $nextDefault = Currency::query()
+                ->orderByDesc('is_active')
+                ->orderBy('code')
+                ->first();
+
+            if ($nextDefault !== null) {
+                $this->setDefaultCurrency->handle($nextDefault);
+            }
+        });
     }
 }
