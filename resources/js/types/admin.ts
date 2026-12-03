@@ -126,3 +126,78 @@ export type Paginated<T> = {
     prev_page_url: string | null;
     next_page_url: string | null;
 };
+
+export type OrderStatus =
+    | 'ordered'
+    | 'paid'
+    | 'processing'
+    | 'delivered'
+    | 'cancelled';
+
+/**
+ * A product as it was ordered; amounts are per unit, in the minor unit.
+ */
+export type OrderItem = {
+    id: number;
+    productId: number | null;
+    productName: string;
+    productSku: string;
+    currencyCode: string;
+    taxRate: number;
+    net: number;
+    gross: number;
+    quantity: number;
+};
+
+export type Order = {
+    id: number;
+    status: OrderStatus;
+    statusLabel: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    shippingAddress: string;
+    shippingCity: string;
+    shippingPostalCode: string;
+    shippingCountry: string;
+    billingName: string;
+    billingCompany: string | null;
+    billingTaxNumber: string | null;
+    billingAddress: string;
+    billingCity: string;
+    billingPostalCode: string;
+    billingCountry: string;
+    paymentMethodName: string;
+    carrierName: string;
+    currencyCode: string | null;
+    totalNet: number;
+    totalGross: number;
+    items: OrderItem[];
+    createdAt: string | null;
+};
+
+/**
+ * A product reserved in a cart, at its current price in the cart's
+ * currency (null when it has none); amounts are per unit, in the minor unit.
+ */
+export type CartItem = {
+    id: number;
+    productId: number;
+    productName: string;
+    productSku: string;
+    quantity: number;
+    net: number | null;
+    gross: number | null;
+};
+
+export type Cart = {
+    id: number;
+    sessionId: string;
+    currencyCode: string;
+    totalNet: number;
+    totalGross: number;
+    items: CartItem[];
+    createdAt: string | null;
+    updatedAt: string | null;
+};
