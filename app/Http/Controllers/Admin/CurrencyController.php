@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Currencies\CreateCurrency;
+use App\Actions\Currencies\DeleteCurrency;
+use App\Actions\Currencies\UpdateCurrency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Currencies\SaveCurrencyRequest;
 use App\Models\Currency;
+use App\Queries\Currencies\ListCurrencies;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,28 +18,19 @@ class CurrencyController extends Controller
     /**
      * Display a listing of the currencies.
      */
-    public function index(): Response
+    public function index(ListCurrencies $listCurrencies): Response
     {
         return Inertia::render('admin/currencies/Index', [
-            'currencies' => Currency::query()
-                ->orderBy('code')
-                ->get()
-                ->map(fn (Currency $currency) => [
-                    'id' => $currency->id,
-                    'code' => $currency->code,
-                    'name' => $currency->name,
-                    'symbol' => $currency->symbol,
-                    'isActive' => $currency->is_active,
-                ]),
+            'currencies' => $listCurrencies->handle(),
         ]);
     }
 
     /**
      * Store a newly created currency.
      */
-    public function store(SaveCurrencyRequest $request): RedirectResponse
+    public function store(SaveCurrencyRequest $request, CreateCurrency $createCurrency): RedirectResponse
     {
-        Currency::create($request->validated());
+        $createCurrency->handle($request->toData());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Currency created.')]);
 
@@ -45,9 +40,9 @@ class CurrencyController extends Controller
     /**
      * Update the specified currency.
      */
-    public function update(SaveCurrencyRequest $request, Currency $currency): RedirectResponse
+    public function update(SaveCurrencyRequest $request, Currency $currency, UpdateCurrency $updateCurrency): RedirectResponse
     {
-        $currency->update($request->validated());
+        $updateCurrency->handle($currency, $request->toData());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Currency updated.')]);
 
@@ -57,9 +52,9 @@ class CurrencyController extends Controller
     /**
      * Remove the specified currency.
      */
-    public function destroy(Currency $currency): RedirectResponse
+    public function destroy(Currency $currency, DeleteCurrency $deleteCurrency): RedirectResponse
     {
-        $currency->delete();
+        $deleteCurrency->handle($currency);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Currency deleted.')]);
 

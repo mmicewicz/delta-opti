@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Taxes;
 
+use App\Data\TaxData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,5 +26,16 @@ class SaveTaxRequest extends FormRequest
                 Rule::unique('taxes', 'rate')->ignore($this->route('tax')),
             ],
         ];
+    }
+
+    /**
+     * Build the tax data from the validated input.
+     */
+    public function toData(): TaxData
+    {
+        return new TaxData(
+            name: $this->string('name')->toString(),
+            rate: $this->integer('rate'),
+        );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Currencies;
 
+use App\Data\CurrencyData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -40,5 +41,18 @@ class SaveCurrencyRequest extends FormRequest
             'symbol' => ['required', 'string', 'max:10'],
             'is_active' => ['required', 'boolean'],
         ];
+    }
+
+    /**
+     * Build the currency data from the validated input.
+     */
+    public function toData(): CurrencyData
+    {
+        return new CurrencyData(
+            code: $this->string('code')->toString(),
+            name: $this->string('name')->toString(),
+            symbol: $this->string('symbol')->toString(),
+            isActive: $this->boolean('is_active'),
+        );
     }
 }
