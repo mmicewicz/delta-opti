@@ -9,9 +9,7 @@ use App\Http\Requests\Products\SaveProductRequest;
 use App\Models\Product;
 use App\Queries\Currencies\ListActiveCurrencies;
 use App\Queries\Places\ListPlaces;
-use App\Queries\ProductPrices\ListCurrentProductPrices;
-use App\Queries\Products\ListProducts;
-use App\Queries\ProductStocks\ListProductStocks;
+use App\Queries\Products\ListProductsWithPricesAndStocks;
 use App\Queries\Taxes\ListTaxes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,30 +23,15 @@ class ProductController extends Controller
      */
     public function index(
         Request $request,
-        ListProducts $listProducts,
-        ListCurrentProductPrices $listCurrentProductPrices,
-        ListProductStocks $listProductStocks,
+        ListProductsWithPricesAndStocks $listProducts,
         ListPlaces $listPlaces,
         ListTaxes $listTaxes,
         ListActiveCurrencies $listActiveCurrencies,
     ): Response {
         $search = $request->string('search')->trim()->toString();
 
-        $products = $listProducts->handle($search !== '' ? $search : null);
-
-        /** @var list<int> $productIds */
-        $productIds = array_column($products->items(), 'id');
-        $currentPrices = $listCurrentProductPrices->handle($productIds);
-        $stocks = $listProductStocks->handle($productIds);
-
-        $products->through(fn (array $product): array => [
-            ...$product,
-            'currentPrices' => $currentPrices->get($product['id'], []),
-            'stocks' => $stocks->get($product['id'], []),
-        ]);
-
         return Inertia::render('admin/products/Index', [
-            'products' => $products,
+            'products' => $listProducts->handle($search !== '' ? $search : null),
             'filters' => ['search' => $search],
             'places' => $listPlaces->handle(),
             'taxes' => $listTaxes->handle(),
