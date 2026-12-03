@@ -76,6 +76,7 @@ const columns = computed(() =>
                 <DataTable
                     :columns="columns"
                     :data="currencies"
+                    :on-row-click="openEditDialog"
                     empty-message="No currencies found."
                 />
             </CardContent>

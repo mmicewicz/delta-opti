@@ -76,6 +76,7 @@ const columns = computed(() =>
                 <DataTable
                     :columns="columns"
                     :data="carriers"
+                    :on-row-click="openEditDialog"
                     empty-message="No carriers found."
                 />
             </CardContent>

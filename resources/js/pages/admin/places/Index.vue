@@ -76,6 +76,7 @@ const columns = computed(() =>
                 <DataTable
                     :columns="columns"
                     :data="places"
+                    :on-row-click="openEditDialog"
                     empty-message="No places found."
                 />
             </CardContent>
