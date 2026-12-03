@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
             CurrencySeeder::class,
             TaxSeeder::class,
             PlaceSeeder::class,
+            PaymentMethodSeeder::class,
+            CarrierSeeder::class,
         ]);
     }
 }

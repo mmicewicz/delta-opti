@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\CarrierController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\TaxController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,16 @@ Route::prefix('admin')
             Route::post('places', [PlaceController::class, 'store'])->name('places.store');
             Route::patch('places/{place}', [PlaceController::class, 'update'])->name('places.update');
             Route::delete('places/{place}', [PlaceController::class, 'destroy'])->name('places.destroy');
+
+            Route::get('payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
+            Route::post('payment-methods', [PaymentMethodController::class, 'store'])->name('payment-methods.store');
+            Route::patch('payment-methods/{paymentMethod}', [PaymentMethodController::class, 'update'])->name('payment-methods.update');
+            Route::delete('payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy'])->name('payment-methods.destroy');
+
+            Route::get('carriers', [CarrierController::class, 'index'])->name('carriers.index');
+            Route::post('carriers', [CarrierController::class, 'store'])->name('carriers.store');
+            Route::patch('carriers/{carrier}', [CarrierController::class, 'update'])->name('carriers.update');
+            Route::delete('carriers/{carrier}', [CarrierController::class, 'destroy'])->name('carriers.destroy');
         });
     });
 

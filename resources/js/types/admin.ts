@@ -22,3 +22,17 @@ export type Place = {
     phone: string | null;
     email: string | null;
 };
+
+export type PaymentMethod = {
+    id: number;
+    name: string;
+    logoUrl: string;
+    isActive: boolean;
+};
+
+export type Carrier = {
+    id: number;
+    name: string;
+    logoUrl: string;
+    isActive: boolean;
+};
