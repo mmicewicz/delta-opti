@@ -18,7 +18,7 @@ class ListCarts
      * The total uses the current price in the cart's currency; products
      * without one are left out. Amounts are in the minor unit.
      *
-     * @return LengthAwarePaginator<int, array{id: int, sessionId: string, currencyCode: string, productsCount: int, unitsCount: int, totalGross: int, updatedAt: string|null}>
+     * @return LengthAwarePaginator<int, array{id: int, currencyCode: string, productsCount: int, unitsCount: int, totalGross: int, updatedAt: string|null}>
      */
     public function handle(int $perPage = 15): LengthAwarePaginator
     {
@@ -39,7 +39,6 @@ class ListCarts
 
         return $carts->through(fn (Cart $cart): array => [
             'id' => $cart->id,
-            'sessionId' => $cart->session_id,
             'currencyCode' => $cart->currency->code,
             'productsCount' => $cart->items->count(),
             'unitsCount' => (int) $cart->items->sum('quantity'),

@@ -194,7 +194,6 @@ export type Order = OrderListItem & {
  */
 export type CartListItem = {
     id: number;
-    sessionId: string;
     currencyCode: string;
     productsCount: number;
     unitsCount: number;
@@ -219,7 +218,6 @@ export type CartItem = {
 
 export type Cart = {
     id: number;
-    sessionId: string;
     currencyCode: string;
     totalNet: number;
     totalGross: number;
