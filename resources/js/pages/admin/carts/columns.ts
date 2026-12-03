@@ -1,65 +1,46 @@
 import type { ColumnDef } from '@tanstack/vue-table';
+import { MoreHorizontal } from '@lucide/vue';
 import { h } from 'vue';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
-import type { Cart } from '@/types';
+import { formatDateTime } from '@/lib/orders';
+import type { CartListItem } from '@/types';
+
+type ColumnActions = {
+    onShow: (cart: CartListItem) => void;
+    onDelete: (cart: CartListItem) => void;
+};
 
 const quantityFormatter = new Intl.NumberFormat(MONEY_LOCALE);
 
-const formatDate = (value: string | null): string =>
-    value
-        ? new Date(value).toLocaleString(MONEY_LOCALE, {
-              dateStyle: 'short',
-              timeStyle: 'short',
-          })
-        : '—';
-
-export function createColumns(): ColumnDef<Cart>[] {
+export function createColumns({
+    onShow,
+    onDelete,
+}: ColumnActions): ColumnDef<CartListItem>[] {
     return [
         {
             accessorKey: 'id',
             header: 'Cart',
             cell: ({ row }) =>
-                h('div', { class: 'space-y-1' }, [
-                    h('div', { class: 'font-medium' }, `#${row.original.id}`),
-                    h(
-                        'div',
-                        {
-                            class: 'font-mono text-xs text-muted-foreground',
-                            title: row.original.sessionId,
-                        },
-                        `${row.original.sessionId.slice(0, 12)}…`,
-                    ),
-                ]),
+                h('span', { class: 'font-medium' }, `#${row.original.id}`),
         },
         {
-            id: 'items',
-            header: 'Reserved products',
+            id: 'products',
+            header: () => h('div', { class: 'text-right' }, 'Products'),
             cell: ({ row }) =>
                 h(
-                    'ul',
-                    { class: 'space-y-1 text-sm' },
-                    row.original.items.map((item) =>
-                        h('li', { class: 'flex gap-2' }, [
-                            h(
-                                'span',
-                                { class: 'tabular-nums text-muted-foreground' },
-                                `${quantityFormatter.format(item.quantity)} ×`,
-                            ),
-                            h('span', item.productName),
-                            h(
-                                'span',
-                                {
-                                    class: 'ml-auto pl-2 tabular-nums whitespace-nowrap text-muted-foreground',
-                                },
-                                item.gross !== null
-                                    ? formatMoney(
-                                          item.gross,
-                                          row.original.currencyCode,
-                                      )
-                                    : '—',
-                            ),
-                        ]),
-                    ),
+                    'div',
+                    {
+                        class: 'text-right tabular-nums',
+                        title: `${quantityFormatter.format(row.original.unitsCount)} units`,
+                    },
+                    quantityFormatter.format(row.original.productsCount),
                 ),
         },
         {
@@ -69,26 +50,63 @@ export function createColumns(): ColumnDef<Cart>[] {
                 h(
                     'span',
                     { class: 'text-sm whitespace-nowrap' },
-                    formatDate(row.original.updatedAt),
+                    formatDateTime(row.original.updatedAt),
                 ),
         },
         {
             id: 'total',
             header: () => h('div', { class: 'text-right' }, 'Total'),
+            cell: ({ row }) =>
+                h(
+                    'div',
+                    {
+                        class: 'text-right font-medium whitespace-nowrap tabular-nums',
+                    },
+                    formatMoney(
+                        row.original.totalGross,
+                        row.original.currencyCode,
+                    ),
+                ),
+        },
+        {
+            id: 'actions',
+            header: () => h('div', { class: 'text-right' }, 'Options'),
             cell: ({ row }) => {
-                const { currencyCode, totalNet, totalGross } = row.original;
+                const cart = row.original;
 
-                return h('div', { class: 'text-right whitespace-nowrap' }, [
-                    h(
-                        'div',
-                        { class: 'font-medium tabular-nums' },
-                        formatMoney(totalGross, currencyCode),
-                    ),
-                    h(
-                        'div',
-                        { class: 'text-xs tabular-nums text-muted-foreground' },
-                        `net ${formatMoney(totalNet, currencyCode)}`,
-                    ),
+                return h('div', { class: 'flex justify-end' }, [
+                    h(DropdownMenu, {}, () => [
+                        h(DropdownMenuTrigger, { asChild: true }, () =>
+                            h(
+                                Button,
+                                {
+                                    variant: 'ghost',
+                                    size: 'icon',
+                                    'data-test': 'cart-row-actions',
+                                },
+                                () => h(MoreHorizontal, { class: 'h-4 w-4' }),
+                            ),
+                        ),
+                        h(DropdownMenuContent, { align: 'end' }, () => [
+                            h(
+                                DropdownMenuItem,
+                                {
+                                    'data-test': 'cart-show-action',
+                                    onClick: () => onShow(cart),
+                                },
+                                () => 'Details',
+                            ),
+                            h(
+                                DropdownMenuItem,
+                                {
+                                    'data-test': 'cart-delete-action',
+                                    variant: 'destructive',
+                                    onClick: () => onDelete(cart),
+                                },
+                                () => 'Delete',
+                            ),
+                        ]),
+                    ]),
                 ]);
             },
         },

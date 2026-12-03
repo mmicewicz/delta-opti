@@ -134,6 +134,26 @@ export type OrderStatus =
     | 'delivered'
     | 'cancelled';
 
+export type OrderStatusOption = {
+    value: OrderStatus;
+    label: string;
+};
+
+/**
+ * An order as the listing shows it; the total is in the minor unit.
+ */
+export type OrderListItem = {
+    id: number;
+    status: OrderStatus;
+    statusLabel: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    currencyCode: string | null;
+    totalGross: number;
+    createdAt: string | null;
+};
+
 /**
  * A product as it was ordered; amounts are per unit, in the minor unit.
  */
@@ -149,13 +169,7 @@ export type OrderItem = {
     quantity: number;
 };
 
-export type Order = {
-    id: number;
-    status: OrderStatus;
-    statusLabel: string;
-    firstName: string;
-    lastName: string;
-    email: string;
+export type Order = OrderListItem & {
     phone: string;
     shippingAddress: string;
     shippingCity: string;
@@ -170,11 +184,22 @@ export type Order = {
     billingCountry: string;
     paymentMethodName: string;
     carrierName: string;
-    currencyCode: string | null;
     totalNet: number;
-    totalGross: number;
     items: OrderItem[];
-    createdAt: string | null;
+};
+
+/**
+ * A cart as the listing shows it; the total is in the minor unit, at the
+ * current prices.
+ */
+export type CartListItem = {
+    id: number;
+    sessionId: string;
+    currencyCode: string;
+    productsCount: number;
+    unitsCount: number;
+    totalGross: number;
+    updatedAt: string | null;
 };
 
 /**
@@ -187,6 +212,7 @@ export type CartItem = {
     productName: string;
     productSku: string;
     quantity: number;
+    taxRate: number | null;
     net: number | null;
     gross: number | null;
 };

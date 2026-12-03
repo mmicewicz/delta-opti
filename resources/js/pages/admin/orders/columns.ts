@@ -1,51 +1,49 @@
 import type { ColumnDef } from '@tanstack/vue-table';
+import { MoreHorizontal } from '@lucide/vue';
 import { h } from 'vue';
 import { Badge } from '@/components/ui/badge';
-import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
-import type { Order, OrderStatus } from '@/types';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { formatMoney } from '@/composables/useMoney';
+import { formatDateTime, orderStatusVariants } from '@/lib/orders';
+import type { OrderListItem } from '@/types';
 
-type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
-
-const statusVariants: Record<OrderStatus, BadgeVariant> = {
-    ordered: 'outline',
-    paid: 'secondary',
-    processing: 'secondary',
-    delivered: 'default',
-    cancelled: 'destructive',
+type ColumnActions = {
+    onShow: (order: OrderListItem) => void;
+    onDelete: (order: OrderListItem) => void;
 };
 
-const quantityFormatter = new Intl.NumberFormat(MONEY_LOCALE);
-
-const formatDate = (value: string | null): string =>
-    value
-        ? new Date(value).toLocaleString(MONEY_LOCALE, {
-              dateStyle: 'short',
-              timeStyle: 'short',
-          })
-        : '—';
-
-export function createColumns(): ColumnDef<Order>[] {
+export function createColumns({
+    onShow,
+    onDelete,
+}: ColumnActions): ColumnDef<OrderListItem>[] {
     return [
         {
             accessorKey: 'id',
             header: 'Order',
             cell: ({ row }) =>
-                h('div', { class: 'space-y-1' }, [
-                    h('div', { class: 'font-medium' }, `#${row.original.id}`),
-                    h(
-                        'div',
-                        {
-                            class: 'text-xs whitespace-nowrap text-muted-foreground',
-                        },
-                        formatDate(row.original.createdAt),
-                    ),
-                ]),
+                h('span', { class: 'font-medium' }, `#${row.original.id}`),
+        },
+        {
+            accessorKey: 'createdAt',
+            header: 'Date',
+            cell: ({ row }) =>
+                h(
+                    'span',
+                    { class: 'text-sm whitespace-nowrap' },
+                    formatDateTime(row.original.createdAt),
+                ),
         },
         {
             id: 'customer',
             header: 'Customer',
             cell: ({ row }) =>
-                h('div', { class: 'space-y-1' }, [
+                h('div', [
                     h(
                         'div',
                         { class: 'font-medium' },
@@ -56,50 +54,6 @@ export function createColumns(): ColumnDef<Order>[] {
                         { class: 'text-xs text-muted-foreground' },
                         row.original.email,
                     ),
-                    h(
-                        'div',
-                        { class: 'text-xs text-muted-foreground' },
-                        row.original.phone,
-                    ),
-                ]),
-        },
-        {
-            id: 'items',
-            header: 'Items',
-            cell: ({ row }) =>
-                h(
-                    'ul',
-                    { class: 'space-y-1 text-sm' },
-                    row.original.items.map((item) =>
-                        h('li', { class: 'flex gap-2' }, [
-                            h(
-                                'span',
-                                { class: 'tabular-nums text-muted-foreground' },
-                                `${quantityFormatter.format(item.quantity)} ×`,
-                            ),
-                            h('span', item.productName),
-                            h(
-                                'span',
-                                {
-                                    class: 'ml-auto pl-2 tabular-nums whitespace-nowrap text-muted-foreground',
-                                },
-                                formatMoney(item.gross, item.currencyCode),
-                            ),
-                        ]),
-                    ),
-                ),
-        },
-        {
-            id: 'delivery',
-            header: 'Payment / delivery',
-            cell: ({ row }) =>
-                h('div', { class: 'space-y-1 text-sm' }, [
-                    h('div', row.original.paymentMethodName),
-                    h(
-                        'div',
-                        { class: 'text-muted-foreground' },
-                        row.original.carrierName,
-                    ),
                 ]),
         },
         {
@@ -109,7 +63,7 @@ export function createColumns(): ColumnDef<Order>[] {
                 h(
                     Badge,
                     {
-                        variant: statusVariants[row.original.status],
+                        variant: orderStatusVariants[row.original.status],
                         'data-test': 'order-status',
                     },
                     () => row.original.statusLabel,
@@ -119,27 +73,61 @@ export function createColumns(): ColumnDef<Order>[] {
             id: 'total',
             header: () => h('div', { class: 'text-right' }, 'Total'),
             cell: ({ row }) => {
-                const { currencyCode, totalNet, totalGross } = row.original;
+                const { currencyCode, totalGross } = row.original;
 
-                if (!currencyCode) {
-                    return h(
-                        'div',
-                        { class: 'text-right text-muted-foreground' },
-                        '—',
-                    );
-                }
+                return h(
+                    'div',
+                    {
+                        class: [
+                            'text-right whitespace-nowrap tabular-nums',
+                            currencyCode
+                                ? 'font-medium'
+                                : 'text-muted-foreground',
+                        ],
+                    },
+                    currencyCode ? formatMoney(totalGross, currencyCode) : '—',
+                );
+            },
+        },
+        {
+            id: 'actions',
+            header: () => h('div', { class: 'text-right' }, 'Options'),
+            cell: ({ row }) => {
+                const order = row.original;
 
-                return h('div', { class: 'text-right whitespace-nowrap' }, [
-                    h(
-                        'div',
-                        { class: 'font-medium tabular-nums' },
-                        formatMoney(totalGross, currencyCode),
-                    ),
-                    h(
-                        'div',
-                        { class: 'text-xs tabular-nums text-muted-foreground' },
-                        `net ${formatMoney(totalNet, currencyCode)}`,
-                    ),
+                return h('div', { class: 'flex justify-end' }, [
+                    h(DropdownMenu, {}, () => [
+                        h(DropdownMenuTrigger, { asChild: true }, () =>
+                            h(
+                                Button,
+                                {
+                                    variant: 'ghost',
+                                    size: 'icon',
+                                    'data-test': 'order-row-actions',
+                                },
+                                () => h(MoreHorizontal, { class: 'h-4 w-4' }),
+                            ),
+                        ),
+                        h(DropdownMenuContent, { align: 'end' }, () => [
+                            h(
+                                DropdownMenuItem,
+                                {
+                                    'data-test': 'order-show-action',
+                                    onClick: () => onShow(order),
+                                },
+                                () => 'Details',
+                            ),
+                            h(
+                                DropdownMenuItem,
+                                {
+                                    'data-test': 'order-delete-action',
+                                    variant: 'destructive',
+                                    onClick: () => onDelete(order),
+                                },
+                                () => 'Delete',
+                            ),
+                        ]),
+                    ]),
                 ]);
             },
         },

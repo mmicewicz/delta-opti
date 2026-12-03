@@ -57,8 +57,13 @@ Route::prefix('admin')
             Route::get('products/{product}/currencies/{currency}/prices', [ProductPriceController::class, 'index'])->name('products.prices.index');
 
             Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+            Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
+            Route::delete('orders/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
 
             Route::get('carts', [CartController::class, 'index'])->name('carts.index');
+            Route::get('carts/{cart}', [CartController::class, 'show'])->name('carts.show');
+            Route::delete('carts/{cart}', [CartController::class, 'destroy'])->name('carts.destroy');
 
             Route::get('exchange-rates', ExchangeRateController::class)->name('exchange-rates.index');
         });
