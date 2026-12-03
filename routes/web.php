@@ -23,11 +23,15 @@ Route::inertia('/', 'Welcome')->name('home');
 //     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
 // });
 
-Route::get('.well-known/passkey-endpoints', function () {
-    return response()->json([
-        'enroll' => route('security.edit'),
-        'manage' => route('security.edit'),
-    ]);
-})->name('well-known.passkeys');
+// Passkeys are currently disabled (see config/fortify.php). Restore this
+// route together with the feature to let browsers find where passkeys are
+// managed.
+//
+// Route::get('.well-known/passkey-endpoints', function () {
+//     return response()->json([
+//         'enroll' => route('security.edit'),
+//         'manage' => route('security.edit'),
+//     ]);
+// })->name('well-known.passkeys');
 
 require __DIR__.'/admin.php';
