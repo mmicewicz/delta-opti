@@ -74,7 +74,7 @@ const money = (amount: number | null): string =>
 <template>
     <Dialog :open="props.open" @update:open="emit('update:open', $event)">
         <DialogContent
-            class="max-h-[95vh] grid-cols-1 overflow-x-hidden overflow-y-auto sm:max-w-5xl"
+            class="max-h-[95vh] grid-cols-1 overflow-x-hidden overflow-y-auto sm:max-w-6xl"
             data-test="cart-details"
         >
             <DialogHeader>
