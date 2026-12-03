@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Admin\Taxes;
+namespace App\Http\Requests\Taxes;
 
 use App\Data\TaxData;
 use Illuminate\Contracts\Validation\ValidationRule;

@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
 use App\Actions\Taxes\CreateTax;
 use App\Actions\Taxes\DeleteTax;
 use App\Actions\Taxes\UpdateTax;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\Taxes\SaveTaxRequest;
+use App\Http\Requests\Taxes\SaveTaxRequest;
 use App\Models\Tax;
 use App\Queries\Taxes\ListTaxes;
 use Illuminate\Http\RedirectResponse;

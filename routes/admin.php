@@ -1,8 +1,9 @@
 <?php
 
-use App\Http\Controllers\Admin\CurrencyController;
-use App\Http\Controllers\Admin\TaxController;
+use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PlaceController;
+use App\Http\Controllers\TaxController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')
@@ -20,6 +21,11 @@ Route::prefix('admin')
             Route::post('taxes', [TaxController::class, 'store'])->name('taxes.store');
             Route::patch('taxes/{tax}', [TaxController::class, 'update'])->name('taxes.update');
             Route::delete('taxes/{tax}', [TaxController::class, 'destroy'])->name('taxes.destroy');
+
+            Route::get('places', [PlaceController::class, 'index'])->name('places.index');
+            Route::post('places', [PlaceController::class, 'store'])->name('places.store');
+            Route::patch('places/{place}', [PlaceController::class, 'update'])->name('places.update');
+            Route::delete('places/{place}', [PlaceController::class, 'destroy'])->name('places.destroy');
         });
     });
 

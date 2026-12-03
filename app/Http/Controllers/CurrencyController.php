@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
 use App\Actions\Currencies\CreateCurrency;
 use App\Actions\Currencies\DeleteCurrency;
 use App\Actions\Currencies\UpdateCurrency;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\Currencies\SaveCurrencyRequest;
+use App\Http\Requests\Currencies\SaveCurrencyRequest;
 use App\Models\Currency;
 use App\Queries\Currencies\ListCurrencies;
 use Illuminate\Http\RedirectResponse;

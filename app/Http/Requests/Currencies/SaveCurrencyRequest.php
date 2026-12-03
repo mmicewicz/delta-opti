@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Admin\Currencies;
+namespace App\Http\Requests\Currencies;
 
 use App\Data\CurrencyData;
 use Illuminate\Contracts\Validation\ValidationRule;

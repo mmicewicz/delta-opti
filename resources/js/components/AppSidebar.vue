@@ -5,6 +5,7 @@ import {
     Coins,
     FolderGit2,
     LayoutGrid,
+    MapPin,
     Percent,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -26,6 +27,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as currenciesIndex } from '@/routes/admin/currencies';
+import { index as placesIndex } from '@/routes/admin/places';
 import { index as taxesIndex } from '@/routes/admin/taxes';
 import type { NavItem } from '@/types';
 
@@ -46,6 +48,11 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Taxes',
         href: taxesIndex().url,
         icon: Percent,
+    },
+    {
+        title: 'Places',
+        href: placesIndex().url,
+        icon: MapPin,
     },
 ]);
 
