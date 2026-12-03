@@ -30,6 +30,8 @@ class DatabaseSeeder extends Seeder
             CarrierSeeder::class,
             CategorySeeder::class,
             ProductSeeder::class,
+            CartSeeder::class,
+            OrderSeeder::class,
         ]);
     }
 }

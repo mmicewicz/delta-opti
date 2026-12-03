@@ -1,0 +1,64 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\OrderStatus;
+use App\Models\Carrier;
+use App\Models\Currency;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\PaymentMethod;
+use App\Models\ProductPrice;
+use Illuminate\Database\Seeder;
+
+class OrderSeeder extends Seeder
+{
+    /**
+     * Seed 20 orders from the last 30 days, in random statuses, each with a
+     * few products at their current price in the default currency. Stock is
+     * not decreased: these are sample data, not placed orders.
+     */
+    public function run(): void
+    {
+        $currency = Currency::query()->where('is_default', true)->first() ?? Currency::factory()->default()->create();
+        $paymentMethods = PaymentMethod::all();
+        $carriers = Carrier::all();
+        $currentPrices = ProductPrice::query()
+            ->whereIn('id', ProductPrice::query()
+                ->selectRaw('max(id)')
+                ->where('currency_id', $currency->id)
+                ->groupBy('product_id'))
+            ->get();
+
+        if ($currentPrices->isEmpty()) {
+            return;
+        }
+
+        for ($index = 0; $index < 20; $index++) {
+            $paymentMethod = $paymentMethods->isNotEmpty() ? $paymentMethods->random() : PaymentMethod::factory()->create();
+            $carrier = $carriers->isNotEmpty() ? $carriers->random() : Carrier::factory()->create();
+            $createdAt = fake()->dateTimeBetween('-30 days');
+
+            $order = Order::factory()
+                ->status(fake()->randomElement(OrderStatus::cases()))
+                ->when(fake()->boolean(30), fn ($factory) => $factory->forCompany())
+                ->create([
+                    'payment_method_id' => $paymentMethod->id,
+                    'payment_method_name' => $paymentMethod->name,
+                    'carrier_id' => $carrier->id,
+                    'carrier_name' => $carrier->name,
+                    'created_at' => $createdAt,
+                    'updated_at' => $createdAt,
+                ]);
+
+            foreach ($currentPrices->random(min(fake()->numberBetween(1, 4), $currentPrices->count())) as $price) {
+                OrderItem::factory()->create([
+                    'order_id' => $order->id,
+                    'product_price_id' => $price->id,
+                    'created_at' => $createdAt,
+                    'updated_at' => $createdAt,
+                ]);
+            }
+        }
+    }
+}
