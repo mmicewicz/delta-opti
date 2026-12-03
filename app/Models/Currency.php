@@ -14,10 +14,11 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $symbol
  * @property bool $is_active
+ * @property bool $is_default
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['code', 'name', 'symbol', 'is_active'])]
+#[Fillable(['code', 'name', 'symbol', 'is_active', 'is_default'])]
 class Currency extends Model
 {
     /** @use HasFactory<CurrencyFactory> */
@@ -32,6 +33,7 @@ class Currency extends Model
     {
         return [
             'is_active' => 'boolean',
+            'is_default' => 'boolean',
         ];
     }
 }

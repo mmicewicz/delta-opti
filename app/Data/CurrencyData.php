@@ -9,6 +9,7 @@ readonly class CurrencyData
         public string $name,
         public string $symbol,
         public bool $isActive,
+        public bool $isDefault,
     ) {
         //
     }

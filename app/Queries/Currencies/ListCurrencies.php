@@ -10,7 +10,7 @@ class ListCurrencies
     /**
      * Get all currencies ordered by code, shaped for the admin listing.
      *
-     * @return Collection<int, array{id: int, code: string, name: string, symbol: string, isActive: bool}>
+     * @return Collection<int, array{id: int, code: string, name: string, symbol: string, isActive: bool, isDefault: bool}>
      */
     public function handle(): Collection
     {
@@ -23,6 +23,7 @@ class ListCurrencies
                 'name' => $currency->name,
                 'symbol' => $currency->symbol,
                 'isActive' => $currency->is_active,
+                'isDefault' => $currency->is_default,
             ]);
     }
 }

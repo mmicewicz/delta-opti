@@ -18,6 +18,25 @@ class CurrencySeeder extends Seeder
                 'name' => 'Polski złoty',
                 'symbol' => 'zł',
                 'is_active' => true,
+                'is_default' => ! Currency::query()->where('is_default', true)->exists(),
+            ]
+        );
+
+        Currency::firstOrCreate(
+            ['code' => 'EUR'],
+            [
+                'name' => 'Euro',
+                'symbol' => '€',
+                'is_active' => true,
+            ]
+        );
+
+        Currency::firstOrCreate(
+            ['code' => 'USD'],
+            [
+                'name' => 'Dolar amerykański',
+                'symbol' => '$',
+                'is_active' => true,
             ]
         );
     }
