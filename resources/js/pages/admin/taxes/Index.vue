@@ -73,6 +73,7 @@ const columns = computed(() =>
                 <DataTable
                     :columns="columns"
                     :data="taxes"
+                    :on-row-click="openEditDialog"
                     empty-message="No taxes found."
                 />
             </CardContent>

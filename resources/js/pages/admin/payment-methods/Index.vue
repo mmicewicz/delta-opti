@@ -76,6 +76,7 @@ const columns = computed(() =>
                 <DataTable
                     :columns="columns"
                     :data="paymentMethods"
+                    :on-row-click="openEditDialog"
                     empty-message="No payment methods found."
                 />
             </CardContent>
