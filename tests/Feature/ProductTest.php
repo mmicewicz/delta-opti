@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Currency;
 use App\Models\Place;
 use App\Models\Product;
@@ -512,4 +513,48 @@ test('products can be deleted with their prices, stock and images', function () 
     $this->assertModelMissing($price);
     $this->assertModelMissing($stock);
     Storage::disk('public')->assertMissing('products/photo.jpg');
+});
+
+test('a product can be given a default category and have it cleared', function () {
+    $user = User::factory()->create();
+    $category = Category::factory()->create();
+    $product = Product::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->patch(route('admin.products.update', $product), [
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'slug' => $product->slug,
+            'default_category_id' => $category->id,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($product->fresh())->default_category_id->toBe($category->id);
+
+    $this
+        ->actingAs($user)
+        ->patch(route('admin.products.update', $product), [
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'slug' => $product->slug,
+            'default_category_id' => '',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($product->fresh())->default_category_id->toBeNull();
+});
+
+test('a product default category must exist', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->post(route('admin.products.store'), [
+            'name' => 'Wireless keyboard',
+            'sku' => 'KBD-00042',
+            'default_category_id' => 999,
+        ]);
+
+    $response->assertSessionHasErrors('default_category_id');
 });

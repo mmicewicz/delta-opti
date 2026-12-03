@@ -13,6 +13,7 @@ readonly class ProductData
      * @param  list<ProductStockData>  $stocks  Stock to set, at most one per place.
      */
     public function __construct(
+        public ?int $defaultCategoryId,
         public string $name,
         public string $sku,
         public string $slug,

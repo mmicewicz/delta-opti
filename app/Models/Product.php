@@ -6,12 +6,14 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
+ * @property int|null $default_category_id
  * @property string $name
  * @property string $sku
  * @property string $slug
@@ -23,7 +25,7 @@ use Illuminate\Support\Facades\Storage;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'sku', 'slug', 'short_description', 'description', 'images', 'is_promotion', 'is_featured'])]
+#[Fillable(['default_category_id', 'name', 'sku', 'slug', 'short_description', 'description', 'images', 'is_promotion', 'is_featured'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -51,6 +53,16 @@ class Product extends Model
             'is_promotion' => 'boolean',
             'is_featured' => 'boolean',
         ];
+    }
+
+    /**
+     * Get the default (main) category of the product.
+     *
+     * @return BelongsTo<Category, $this>
+     */
+    public function defaultCategory(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'default_category_id');
     }
 
     /**

@@ -51,6 +51,14 @@ export type Carrier = {
     isActive: boolean;
 };
 
+export type Category = {
+    id: number;
+    name: string;
+    slug: string;
+    isActive: boolean;
+    productsCount: number;
+};
+
 export type ProductImage = {
     path: string;
     url: string;
@@ -78,6 +86,7 @@ export type ProductStock = {
 
 export type Product = {
     id: number;
+    defaultCategoryId: number | null;
     name: string;
     sku: string;
     slug: string;

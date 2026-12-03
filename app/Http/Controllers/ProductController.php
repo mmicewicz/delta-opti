@@ -7,6 +7,7 @@ use App\Actions\Products\DeleteProduct;
 use App\Actions\Products\UpdateProduct;
 use App\Http\Requests\Products\SaveProductRequest;
 use App\Models\Product;
+use App\Queries\Categories\ListCategories;
 use App\Queries\Currencies\ListActiveCurrencies;
 use App\Queries\Places\ListPlaces;
 use App\Queries\Products\ListProductsWithPricesAndStocks;
@@ -27,6 +28,7 @@ class ProductController extends Controller
         ListPlaces $listPlaces,
         ListTaxes $listTaxes,
         ListActiveCurrencies $listActiveCurrencies,
+        ListCategories $listCategories,
     ): Response {
         $search = $request->string('search')->trim()->toString();
 
@@ -36,6 +38,7 @@ class ProductController extends Controller
             'places' => $listPlaces->handle(),
             'taxes' => $listTaxes->handle(),
             'currencies' => $listActiveCurrencies->handle(),
+            'categories' => $listCategories->handle(),
         ]);
     }
 

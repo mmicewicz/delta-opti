@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CarrierController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExchangeRateController;
@@ -41,6 +42,11 @@ Route::prefix('admin')
             Route::post('carriers', [CarrierController::class, 'store'])->name('carriers.store');
             Route::patch('carriers/{carrier}', [CarrierController::class, 'update'])->name('carriers.update');
             Route::delete('carriers/{carrier}', [CarrierController::class, 'destroy'])->name('carriers.destroy');
+
+            Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+            Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
+            Route::patch('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+            Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
             Route::get('products', [ProductController::class, 'index'])->name('products.index');
             Route::post('products', [ProductController::class, 'store'])->name('products.store');
