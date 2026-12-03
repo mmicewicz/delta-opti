@@ -19,7 +19,7 @@ class CurrencyFactory extends Factory
     {
         return [
             'code' => fake()->unique()->currencyCode(),
-            'name' => ucfirst(fake()->words(2, true)),
+            'name' => ucfirst(fake()->word()),
             'symbol' => fake()->randomElement(['$', '€', '£', '¥']),
             'is_active' => true,
         ];
