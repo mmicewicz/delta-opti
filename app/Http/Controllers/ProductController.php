@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Products\CreateProduct;
 use App\Actions\Products\DeleteProduct;
 use App\Actions\Products\UpdateProduct;
+use App\Data\SortData;
 use App\Http\Requests\Products\SaveProductRequest;
 use App\Models\Product;
 use App\Queries\Categories\ListCategories;
@@ -31,10 +32,11 @@ class ProductController extends Controller
         ListCategories $listCategories,
     ): Response {
         $search = $request->string('search')->trim()->toString();
+        $sort = SortData::fromRequest($request);
 
         return Inertia::render('admin/products/Index', [
-            'products' => $listProducts->handle($search !== '' ? $search : null),
-            'filters' => ['search' => $search],
+            'products' => $listProducts->handle($search !== '' ? $search : null, $sort),
+            'filters' => ['search' => $search, ...$sort->toFilters()],
             'places' => $listPlaces->handle(),
             'taxes' => $listTaxes->handle(),
             'currencies' => $listActiveCurrencies->handle(),

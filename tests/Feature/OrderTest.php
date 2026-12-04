@@ -53,6 +53,61 @@ test('orders can be searched by order number, buyer name or email', function (st
     'by email' => ['anna@'],
 ]);
 
+test('orders can be sorted by a column in either direction', function (string $column, array $lowerAttributes, array $higherAttributes) {
+    $user = User::factory()->create();
+    $higher = Order::factory()->create($higherAttributes);
+    $lower = Order::factory()->create($lowerAttributes);
+
+    $ascending = $this->actingAs($user)->get(route('admin.orders.index', ['sort' => $column, 'direction' => 'asc']));
+    $descending = $this->actingAs($user)->get(route('admin.orders.index', ['sort' => $column, 'direction' => 'desc']));
+
+    $ascending->assertInertia(fn (Assert $page) => $page
+        ->where('orders.data.0.id', $lower->id)
+        ->where('orders.data.1.id', $higher->id)
+        ->where('filters.sort', $column)
+        ->where('filters.direction', 'asc')
+    );
+    $descending->assertInertia(fn (Assert $page) => $page
+        ->where('orders.data.0.id', $higher->id)
+        ->where('orders.data.1.id', $lower->id)
+    );
+})->with([
+    'by number' => ['number', ['number' => 'ORD/2026/12/0001'], ['number' => 'ORD/2026/12/0002']],
+    'by date' => ['createdAt', ['created_at' => '2026-12-01 10:00'], ['created_at' => '2026-12-02 10:00']],
+    'by customer last name' => ['customer', ['last_name' => 'Adamska'], ['last_name' => 'Zielińska']],
+    'by status in the order it is reached' => ['status', ['status' => OrderStatus::Paid], ['status' => OrderStatus::Cancelled]],
+]);
+
+test('orders can be sorted by their total', function () {
+    $user = User::factory()->create();
+    $smaller = OrderItem::factory()->create(['gross' => 500, 'quantity' => 3]);
+    $larger = OrderItem::factory()->create(['gross' => 1000, 'quantity' => 2]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.orders.index', ['sort' => 'total', 'direction' => 'desc']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('orders.data.0.id', $larger->order_id)
+        ->where('orders.data.1.id', $smaller->order_id)
+    );
+});
+
+test('orders sorted by an unknown column are listed newest first', function () {
+    $user = User::factory()->create();
+    $newer = Order::factory()->create(['email' => 'a@example.com', 'created_at' => '2026-12-02 10:00']);
+    $older = Order::factory()->create(['email' => 'z@example.com', 'created_at' => '2026-12-01 10:00']);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.orders.index', ['sort' => 'email', 'direction' => 'asc']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('orders.data.0.id', $newer->id)
+        ->where('orders.data.1.id', $older->id)
+    );
+});
+
 test('the order details keep the products, prices and totals it was placed with after the product changes or is deleted', function () {
     $user = User::factory()->create();
     $order = Order::factory()->forCompany()->create();

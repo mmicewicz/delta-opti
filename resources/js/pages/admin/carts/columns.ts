@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
 import { formatDateTime } from '@/lib/orders';
+import { sortableHeader } from '@/lib/sorting';
 import type { CartListItem } from '@/types';
 
 type ColumnActions = {
@@ -26,7 +27,7 @@ export function createColumns({
     return [
         {
             accessorKey: 'number',
-            header: 'Cart',
+            header: sortableHeader('Cart'),
             cell: ({ row }) =>
                 h(
                     'span',
@@ -36,7 +37,8 @@ export function createColumns({
         },
         {
             id: 'products',
-            header: () => h('div', { class: 'text-right' }, 'Products'),
+            accessorKey: 'productsCount',
+            header: sortableHeader('Products', { alignRight: true }),
             cell: ({ row }) =>
                 h(
                     'div',
@@ -49,7 +51,7 @@ export function createColumns({
         },
         {
             accessorKey: 'updatedAt',
-            header: 'Last change',
+            header: sortableHeader('Last change'),
             cell: ({ row }) =>
                 h(
                     'span',

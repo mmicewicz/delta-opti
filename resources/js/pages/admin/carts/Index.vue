@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
-import { ref } from 'vue';
+import type { SortingState } from '@tanstack/vue-table';
+import { computed, ref } from 'vue';
 import CartDeleteDialog from '@/components/admin/CartDeleteDialog.vue';
 import CartDetailsDialog from '@/components/admin/CartDetailsDialog.vue';
 import DataTable from '@/components/DataTable.vue';
@@ -14,14 +15,29 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { sortingParams, toSortingState } from '@/lib/sorting';
+import type { ListSorting } from '@/lib/sorting';
+import { index } from '@/routes/admin/carts';
 import type { CartListItem, Paginated } from '@/types';
 import { createColumns } from './columns';
 
 type Props = {
     carts: Paginated<CartListItem>;
+    filters: ListSorting;
 };
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+const sorting = computed(() => toSortingState(props.filters));
+
+const updateSorting = (value: SortingState) => {
+    router.get(index.url(), sortingParams(value), {
+        only: ['carts', 'filters'],
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+    });
+};
 
 const detailsDialogOpen = ref(false);
 const deleteDialogOpen = ref(false);
@@ -61,7 +77,9 @@ const columns = createColumns({
                 <DataTable
                     :columns="columns"
                     :data="carts.data"
+                    :sorting="sorting"
                     :on-row-click="openDetailsDialog"
+                    @update:sorting="updateSorting"
                     empty-message="No carts found."
                 />
             </CardContent>

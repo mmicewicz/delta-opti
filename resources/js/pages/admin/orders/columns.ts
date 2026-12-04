@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { formatMoney } from '@/composables/useMoney';
 import { formatDateTime, orderStatusVariants } from '@/lib/orders';
+import { sortableHeader } from '@/lib/sorting';
 import type { OrderListItem } from '@/types';
 
 type ColumnActions = {
@@ -25,7 +26,7 @@ export function createColumns({
     return [
         {
             accessorKey: 'number',
-            header: 'Order',
+            header: sortableHeader('Order'),
             cell: ({ row }) =>
                 h(
                     'span',
@@ -35,7 +36,7 @@ export function createColumns({
         },
         {
             accessorKey: 'createdAt',
-            header: 'Date',
+            header: sortableHeader('Date'),
             cell: ({ row }) =>
                 h(
                     'span',
@@ -45,7 +46,8 @@ export function createColumns({
         },
         {
             id: 'customer',
-            header: 'Customer',
+            accessorFn: (order) => order.lastName,
+            header: sortableHeader('Customer'),
             cell: ({ row }) =>
                 h('div', [
                     h(
@@ -62,7 +64,7 @@ export function createColumns({
         },
         {
             accessorKey: 'status',
-            header: 'Status',
+            header: sortableHeader('Status'),
             cell: ({ row }) =>
                 h(
                     Badge,
@@ -75,7 +77,8 @@ export function createColumns({
         },
         {
             id: 'total',
-            header: () => h('div', { class: 'text-right' }, 'Total'),
+            accessorKey: 'totalGross',
+            header: sortableHeader('Total', { alignRight: true }),
             cell: ({ row }) =>
                 h(
                     'div',

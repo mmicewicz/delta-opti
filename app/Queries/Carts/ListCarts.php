@@ -2,9 +2,11 @@
 
 namespace App\Queries\Carts;
 
+use App\Data\SortData;
 use App\Helpers\CartPricing;
 use App\Models\Cart;
 use App\Queries\ProductPrices\ListCurrentProductPrices;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ListCarts
@@ -14,19 +16,31 @@ class ListCarts
     ) {}
 
     /**
-     * Get a page of carts, most recently changed first, shaped for the admin
-     * listing: only what the table shows. The full cart is read by ShowCart.
-     * The total uses the current price in the cart's currency; products
-     * without one are left out. Amounts are in the minor unit.
+     * Get a page of carts, shaped for the admin listing: only what the
+     * table shows. The full cart is read by ShowCart. The total uses the
+     * current price in the cart's currency; products without one are left
+     * out. Amounts are in the minor unit. Carts are sorted by the requested
+     * column, or most recently changed first; the total is priced after the
+     * page is read, so the listing cannot be sorted by it.
      *
      * @return LengthAwarePaginator<int, array{id: int, number: string, currencyCode: string, productsCount: int, unitsCount: int, totalGross: int, updatedAt: string|null}>
      */
-    public function handle(int $perPage = 15): LengthAwarePaginator
+    public function handle(SortData $sort = new SortData, int $perPage = 15): LengthAwarePaginator
     {
+        $sortColumn = [
+            'number' => 'number',
+            'products' => 'items_count',
+            'updatedAt' => 'updated_at',
+        ][$sort->column ?? ''] ?? null;
+
         $carts = Cart::query()
             ->with(['currency:id,code', 'items:id,cart_id,product_id,quantity'])
-            ->latest('updated_at')
-            ->orderByDesc('id')
+            ->withCount('items')
+            ->when(
+                $sortColumn,
+                fn (Builder $query, string $column) => $query->orderBy($column, $sort->direction)->orderBy('id', $sort->direction),
+                fn (Builder $query) => $query->latest('updated_at')->orderByDesc('id'),
+            )
             ->paginate($perPage)
             ->withQueryString();
 

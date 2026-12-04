@@ -10,6 +10,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
+import { sortableHeader } from '@/lib/sorting';
 import type { Category, DefaultCurrency, Place, Product } from '@/types';
 
 /**
@@ -67,7 +68,7 @@ export function createColumns({
         },
         {
             accessorKey: 'name',
-            header: 'Name',
+            header: sortableHeader('Name'),
             cell: ({ row }) =>
                 h('div', { class: 'space-y-1' }, [
                     h('div', { class: 'font-medium' }, row.original.name),
@@ -91,13 +92,14 @@ export function createColumns({
         },
         {
             accessorKey: 'sku',
-            header: 'SKU',
+            header: sortableHeader('SKU'),
             cell: ({ row }) =>
                 h('span', { class: 'font-mono text-sm' }, row.original.sku),
         },
         {
             id: 'defaultCategory',
-            header: 'Category',
+            accessorKey: 'defaultCategoryId',
+            header: sortableHeader('Category'),
             cell: ({ row }) => {
                 const categoryId = row.original.defaultCategoryId;
                 const name =

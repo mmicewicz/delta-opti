@@ -57,6 +57,22 @@ test('products can be searched by name or sku', function (string $search, string
     'by sku' => ['MSE-000', 'MSE-00002'],
 ]);
 
+test('products can be sorted by the name of their default category', function () {
+    $user = User::factory()->create();
+    Product::factory()->create(['name' => 'Alpha', 'default_category_id' => Category::factory()->create(['name' => 'Monitors'])]);
+    Product::factory()->create(['name' => 'Zeta', 'default_category_id' => Category::factory()->create(['name' => 'Accessories'])]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.products.index', ['sort' => 'defaultCategory', 'direction' => 'asc']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('products.data.0.name', 'Zeta')
+        ->where('products.data.1.name', 'Alpha')
+        ->where('filters.sort', 'defaultCategory')
+    );
+});
+
 test('the products listing gets the current price in each currency, the stock in each place and the default currency', function () {
     $user = User::factory()->create();
     $currency = Currency::factory()->default()->create(['code' => 'PLN']);
