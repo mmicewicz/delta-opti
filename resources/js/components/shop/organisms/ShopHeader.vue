@@ -27,15 +27,8 @@ const isMenuOpen = ref(false);
                 />
 
                 <div class="ml-auto flex items-center gap-3 lg:ml-0">
-                    <PurchaseTypeSwitch
-                        :purchase-type="shop.purchaseType"
-                        class="hidden md:inline-flex"
-                    />
-                    <CurrencySwitcher
-                        :currencies="shop.currencies"
-                        :currency="shop.currency"
-                        class="hidden sm:inline-flex"
-                    />
+                    <PurchaseTypeSwitch class="hidden md:inline-flex" />
+                    <CurrencySwitcher class="hidden sm:inline-flex" />
                     <CartIndicator :count="shop.cartItemsCount" />
                     <IconButton
                         :label="isMenuOpen ? 'Close menu' : 'Open menu'"
@@ -61,12 +54,8 @@ const isMenuOpen = ref(false);
                     @navigate="isMenuOpen = false"
                 />
                 <div class="mt-4 flex flex-wrap items-center gap-4 md:hidden">
-                    <CurrencySwitcher
-                        :currencies="shop.currencies"
-                        :currency="shop.currency"
-                        class="sm:hidden"
-                    />
-                    <PurchaseTypeSwitch :purchase-type="shop.purchaseType" />
+                    <CurrencySwitcher class="sm:hidden" />
+                    <PurchaseTypeSwitch />
                 </div>
             </div>
         </div>

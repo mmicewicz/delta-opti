@@ -6,20 +6,21 @@ use App\Actions\Currencies\SelectShopCurrency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\SelectCurrencyRequest;
 use App\Models\Currency;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 
 class CurrencyController extends Controller
 {
     /**
-     * Switch the currency the buyer sees prices in.
+     * Remember the currency the buyer sees prices in. The page switches
+     * the prices itself, so nothing is sent back.
      */
-    public function __invoke(SelectCurrencyRequest $request, SelectShopCurrency $selectShopCurrency): RedirectResponse
+    public function __invoke(SelectCurrencyRequest $request, SelectShopCurrency $selectShopCurrency): Response
     {
         $selectShopCurrency->handle(
             $request->session(),
             Currency::query()->findOrFail($request->integer('currency_id')),
         );
 
-        return back();
+        return response()->noContent();
     }
 }

@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { useHttp } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ShopSwitch from '@/components/shop/atoms/ShopSwitch.vue';
+import { useShopPreferences } from '@/composables/useShopPreferences';
 import { update } from '@/routes/purchase-type';
 import type { PurchaseType } from '@/types';
 
-type Props = {
-    purchaseType: PurchaseType;
-};
+const preferences = useShopPreferences();
+const http = useHttp<{ type: PurchaseType }>({ type: 'private' });
 
-const props = defineProps<Props>();
-
+/**
+ * Prices switch at once in the page; the choice is saved in the
+ * background so it is kept on the next visit.
+ */
 const isCompany = computed({
-    get: () => props.purchaseType === 'company',
+    get: () => preferences.showNet.value,
     set: (company: boolean) => {
-        router.post(
-            update.url(),
-            { type: company ? 'company' : 'private' },
-            { preserveScroll: true },
-        );
+        const type: PurchaseType = company ? 'company' : 'private';
+
+        preferences.selectPurchaseType(type);
+        http.type = type;
+        http.post(update.url()).catch(() => undefined);
     },
 });
 </script>

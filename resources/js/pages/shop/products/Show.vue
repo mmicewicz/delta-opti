@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import PriceTag from '@/components/shop/atoms/PriceTag.vue';
 import ProductImage from '@/components/shop/atoms/ProductImage.vue';
 import QuantityInput from '@/components/shop/atoms/QuantityInput.vue';
 import ShopBadge from '@/components/shop/atoms/ShopBadge.vue';
 import StockStatus from '@/components/shop/atoms/StockStatus.vue';
 import AddToCartButton from '@/components/shop/molecules/AddToCartButton.vue';
-import { useShop } from '@/composables/useShop';
+import { useShopPreferences } from '@/composables/useShopPreferences';
 import { show } from '@/routes/categories';
 import type { ShopProductDetails } from '@/types';
 
@@ -15,9 +15,13 @@ type Props = {
     product: ShopProductDetails;
 };
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
-const shop = useShop();
+const preferences = useShopPreferences();
+const price = computed(() => preferences.priceOf(props.product.prices));
+const canBuy = computed(
+    () => props.product.prices.length > 0 && props.product.stock > 0,
+);
 const quantity = ref(1);
 </script>
 
@@ -53,9 +57,9 @@ const quantity = ref(1);
             <p class="text-sm text-slate-500">SKU: {{ product.sku }}</p>
 
             <PriceTag
-                :price="product.price"
-                :currency-code="shop.currency?.code ?? null"
-                :show-net="shop.purchaseType === 'company'"
+                :price="price"
+                :currency-code="preferences.currency.value?.code ?? null"
+                :show-net="preferences.showNet.value"
                 size="xl"
             />
 
@@ -65,12 +69,12 @@ const quantity = ref(1);
                 <QuantityInput
                     v-model="quantity"
                     :max="Math.max(product.stock, 1)"
-                    :disabled="!product.price || product.stock === 0"
+                    :disabled="!canBuy"
                 />
                 <AddToCartButton
                     :product-id="product.id"
                     :quantity="quantity"
-                    :disabled="!product.price || product.stock === 0"
+                    :disabled="!canBuy"
                     size="lg"
                 />
             </div>

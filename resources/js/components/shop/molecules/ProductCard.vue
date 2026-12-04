@@ -6,7 +6,7 @@ import ProductImage from '@/components/shop/atoms/ProductImage.vue';
 import ShopBadge from '@/components/shop/atoms/ShopBadge.vue';
 import ShopButton from '@/components/shop/atoms/ShopButton.vue';
 import AddToCartButton from '@/components/shop/molecules/AddToCartButton.vue';
-import { useShop } from '@/composables/useShop';
+import { useShopPreferences } from '@/composables/useShopPreferences';
 import { productUrl } from '@/lib/shop';
 import type { ShopProduct } from '@/types';
 
@@ -16,8 +16,9 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const shop = useShop();
+const preferences = useShopPreferences();
 const detailsUrl = computed(() => productUrl(props.product));
+const price = computed(() => preferences.priceOf(props.product.prices));
 </script>
 
 <template>
@@ -46,16 +47,16 @@ const detailsUrl = computed(() => productUrl(props.product));
             </h3>
 
             <PriceTag
-                :price="product.price"
-                :currency-code="shop.currency?.code ?? null"
-                :show-net="shop.purchaseType === 'company'"
+                :price="price"
+                :currency-code="preferences.currency.value?.code ?? null"
+                :show-net="preferences.showNet.value"
                 class="mt-auto"
             />
 
             <div class="flex flex-wrap gap-2">
                 <AddToCartButton
                     :product-id="product.id"
-                    :disabled="!product.price"
+                    :disabled="product.prices.length === 0"
                     size="sm"
                     class="flex-1"
                 />

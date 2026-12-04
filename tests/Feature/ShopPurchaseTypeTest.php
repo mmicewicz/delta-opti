@@ -8,10 +8,9 @@ test('the buyer can switch to shopping as a company', function () {
     Currency::factory()->default()->create();
 
     $response = $this
-        ->from(route('home'))
         ->post(route('purchase-type.update'), ['type' => 'company']);
 
-    $response->assertRedirect(route('home'))->assertSessionHas(PurchaseType::SESSION_KEY, 'company');
+    $response->assertNoContent()->assertSessionHas(PurchaseType::SESSION_KEY, 'company');
     $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('shop.purchaseType', 'company'));
 });
 

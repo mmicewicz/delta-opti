@@ -2,6 +2,7 @@
 
 use App\Models\Category;
 use App\Models\Currency;
+use App\Models\Product;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the category page lists a page of its products for sale', function () {
@@ -9,7 +10,7 @@ test('the category page lists a page of its products for sale', function () {
     $category = Category::factory()->create(['name' => 'Books', 'slug' => 'books']);
     $products = collect(range(1, 13))->map(fn () => productForSale($currency, ['default_category_id' => $category->id]));
     productForSale($currency);
-    productForSale(Currency::factory()->create(), ['default_category_id' => $category->id]);
+    Product::factory()->create(['default_category_id' => $category->id]);
 
     $response = $this->get(route('categories.show', 'books'));
 

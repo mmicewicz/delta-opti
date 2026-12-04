@@ -28,10 +28,19 @@ const lines = computed(() => {
     const net = formatMoney(props.price.net, props.currencyCode);
     const gross = formatMoney(props.price.gross, props.currencyCode);
     const vat = `${props.price.taxRate}% VAT`;
+    const converted = props.price.isConverted ? ' · at the NBP rate' : '';
 
     return props.showNet
-        ? { main: net, mainNote: 'net', detail: `${gross} gross incl. ${vat}` }
-        : { main: gross, mainNote: 'gross', detail: `${net} net + ${vat}` };
+        ? {
+              main: net,
+              mainNote: 'net',
+              detail: `${gross} gross incl. ${vat}${converted}`,
+          }
+        : {
+              main: gross,
+              mainNote: 'gross',
+              detail: `${net} net + ${vat}${converted}`,
+          };
 });
 </script>
 

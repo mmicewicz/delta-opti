@@ -10,16 +10,12 @@ use App\Queries\Currencies\FindShopCurrency;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('the home page shows promoted and newest products priced in the default currency', function () {
+test('the home page shows promoted and newest products for sale', function () {
     $currency = Currency::factory()->default()->create(['code' => 'PLN']);
     $category = Category::factory()->create(['slug' => 'books']);
-    $promoted = productForSale(
-        $currency,
-        ['is_promotion' => true, 'default_category_id' => $category->id],
-        ['net' => 1000, 'gross' => 1230, 'tax_rate' => 23],
-    );
+    $promoted = productForSale($currency, ['is_promotion' => true, 'default_category_id' => $category->id]);
     $regular = productForSale($currency, ['is_promotion' => false]);
-    productForSale(Currency::factory()->create(), ['is_promotion' => true]);
+    Product::factory()->create(['is_promotion' => true, 'default_category_id' => Category::factory()]);
 
     $response = $this->get(route('home'));
 
@@ -28,7 +24,6 @@ test('the home page shows promoted and newest products priced in the default cur
         ->has('promotions', 1)
         ->where('promotions.0.id', $promoted->id)
         ->where('promotions.0.categorySlug', 'books')
-        ->where('promotions.0.price', ['taxRate' => 23, 'net' => 1000, 'gross' => 1230])
         ->has('products', 2)
         ->where('products.0.id', $regular->id)
         ->where('products.1.id', $promoted->id)
@@ -62,20 +57,15 @@ test('the home page leaves out products without an active category', function ()
     $response->assertInertia(fn (Assert $page) => $page->has('products', 0));
 });
 
-test('the home page shows prices in the currency the buyer chose', function () {
+test('the shop layout gets the currency the buyer chose', function () {
     Currency::factory()->default()->create();
     $euro = Currency::factory()->create(['code' => 'EUR']);
-    $product = productForSale($euro);
 
     $response = $this
         ->withSession([FindShopCurrency::SESSION_KEY => $euro->id])
         ->get(route('home'));
 
-    $response->assertInertia(fn (Assert $page) => $page
-        ->where('shop.currency.code', 'EUR')
-        ->has('products', 1)
-        ->where('products.0.id', $product->id)
-    );
+    $response->assertInertia(fn (Assert $page) => $page->where('shop.currency.code', 'EUR'));
 });
 
 test('the home page falls back to the default currency when the chosen one is inactive', function () {

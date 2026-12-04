@@ -3,6 +3,7 @@
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Currency;
+use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductStock;
 use App\Queries\Currencies\FindShopCurrency;
@@ -67,13 +68,25 @@ test('a product out of stock cannot be added to the cart', function () {
     $this->assertDatabaseCount('carts', 0);
 });
 
-test('a product without a price in the buyer\'s currency cannot be added to the cart', function () {
+test('a product priced only in another currency can be added to the cart', function () {
     Currency::factory()->default()->create();
     $price = ProductPrice::factory()->create(['currency_id' => Currency::factory()]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
 
     $response = $this->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1]);
 
-    $response->assertSessionHasErrors(['product_id' => 'This product cannot be bought in the selected currency.']);
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('cart_items', ['product_id' => $price->product_id, 'quantity' => 1]);
+});
+
+test('a product without any price cannot be added to the cart', function () {
+    Currency::factory()->default()->create();
+    $product = Product::factory()->create();
+    ProductStock::factory()->create(['product_id' => $product->id, 'quantity' => 5]);
+
+    $response = $this->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 1]);
+
+    $response->assertSessionHasErrors(['product_id' => 'This product is not for sale.']);
     $this->assertDatabaseCount('carts', 0);
 });
 
@@ -98,7 +111,7 @@ test('the buyer can switch to an active currency and their cart follows it', fun
         ->from(route('home'))
         ->post(route('currency.update'), ['currency_id' => $euro->id]);
 
-    $response->assertRedirect(route('home'))->assertSessionHas(FindShopCurrency::SESSION_KEY, $euro->id);
+    $response->assertNoContent()->assertSessionHas(FindShopCurrency::SESSION_KEY, $euro->id);
     expect($cart->refresh()->currency_id)->toBe($euro->id);
 });
 

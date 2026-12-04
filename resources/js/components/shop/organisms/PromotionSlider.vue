@@ -13,7 +13,7 @@ import PriceTag from '@/components/shop/atoms/PriceTag.vue';
 import ProductImage from '@/components/shop/atoms/ProductImage.vue';
 import ShopBadge from '@/components/shop/atoms/ShopBadge.vue';
 import ShopButton from '@/components/shop/atoms/ShopButton.vue';
-import { useShop } from '@/composables/useShop';
+import { useShopPreferences } from '@/composables/useShopPreferences';
 import { productUrl } from '@/lib/shop';
 import type { ShopProduct } from '@/types';
 
@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<Props>(), {
     interval: 6000,
 });
 
-const shop = useShop();
+const preferences = useShopPreferences();
 const slider = useTemplateRef<HTMLElement>('slider');
 const activeIndex = ref(0);
 const slideCount = computed(() => props.products.length);
@@ -106,9 +106,11 @@ useSwipe(slider, {
                         {{ product.shortDescription }}
                     </p>
                     <PriceTag
-                        :price="product.price"
-                        :currency-code="shop.currency?.code ?? null"
-                        :show-net="shop.purchaseType === 'company'"
+                        :price="preferences.priceOf(product.prices)"
+                        :currency-code="
+                            preferences.currency.value?.code ?? null
+                        "
+                        :show-net="preferences.showNet.value"
                         size="xl"
                         tone="light"
                     />

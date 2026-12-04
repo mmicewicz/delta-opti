@@ -22,19 +22,19 @@ test('the product page shows the product with its price in the buyer\'s currency
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('shop/products/Show')
         ->where('product.id', $product->id)
-        ->where('product.price.gross', 1080)
+        ->where('product.prices.0.gross', 1080)
         ->where('product.category.slug', 'lamps')
         ->where('product.stock', 7)
     );
 });
 
-test('the product page shows no price when the product is not priced in the buyer\'s currency', function () {
+test('the product page has no prices when the product has none set', function () {
     Currency::factory()->default()->create();
     $product = Product::factory()->for(Category::factory(), 'defaultCategory')->create();
 
     $response = $this->get(route('products.show', [$product->defaultCategory, $product]));
 
-    $response->assertInertia(fn (Assert $page) => $page->where('product.price', null));
+    $response->assertInertia(fn (Assert $page) => $page->where('product.prices', []));
 });
 
 test('a product is not found under another category', function () {
