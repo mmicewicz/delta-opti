@@ -30,6 +30,7 @@ class ProductFactory extends Factory
             'images' => [],
             'is_promotion' => fake()->boolean(20),
             'is_featured' => fake()->boolean(20),
+            'is_in_slider' => fake()->boolean(10),
         ];
     }
 }

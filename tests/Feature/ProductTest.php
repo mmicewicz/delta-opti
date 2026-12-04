@@ -115,6 +115,7 @@ test('products can be created with prices in several currencies, stored in grosz
             'short_description' => 'Compact and quiet.',
             'description' => 'A longer description.',
             'is_promotion' => '1',
+            'is_in_slider' => '1',
             'prices' => [
                 $pln->id => ['currency_id' => $pln->id, 'tax_id' => $tax->id, 'net' => '10000', 'gross' => '12300'],
                 $eur->id => ['currency_id' => $eur->id, 'tax_id' => $tax->id, 'net' => '2353', 'gross' => '2894'],
@@ -129,7 +130,8 @@ test('products can be created with prices in several currencies, stored in grosz
         ->sku->toBe('KBD-00042')
         ->slug->toBe('wireless-keyboard')
         ->is_promotion->toBeTrue()
-        ->is_featured->toBeFalse();
+        ->is_featured->toBeFalse()
+        ->is_in_slider->toBeTrue();
 
     $this->assertDatabaseHas('product_prices', [
         'product_id' => $product->id,
@@ -308,7 +310,7 @@ test('the sku and slug unique rules ignore the product itself when updating', fu
 
 test('products can be updated', function () {
     $user = User::factory()->create();
-    $product = Product::factory()->create(['is_featured' => true]);
+    $product = Product::factory()->create(['is_featured' => true, 'is_in_slider' => true]);
 
     $response = $this
         ->actingAs($user)
@@ -325,7 +327,8 @@ test('products can be updated', function () {
         ->name->toBe('Updated name')
         ->slug->toBe('updated-name')
         ->short_description->toBe('Updated short description.')
-        ->is_featured->toBeFalse();
+        ->is_featured->toBeFalse()
+        ->is_in_slider->toBeFalse();
 });
 
 test('a changed price is pushed on top of the history of its currency and the old price is kept', function () {

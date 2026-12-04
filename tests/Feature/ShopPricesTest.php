@@ -19,8 +19,8 @@ test('products show the price set for each currency , convert the base price at 
     $pln = Currency::factory()->default()->create(['code' => 'PLN']);
     $eur = Currency::factory()->create(['code' => 'EUR']);
     Currency::factory()->create(['code' => 'USD']);
-    $converted = productForSale($pln, [], ['tax_rate' => 23, 'net' => 10000, 'gross' => 12300]);
-    $setInEuro = productForSale($pln, [], ['tax_rate' => 23, 'net' => 10000, 'gross' => 12300]);
+    $converted = productForSale($pln, ['is_featured' => true], ['tax_rate' => 23, 'net' => 10000, 'gross' => 12300]);
+    $setInEuro = productForSale($pln, ['is_featured' => true], ['tax_rate' => 23, 'net' => 10000, 'gross' => 12300]);
     ProductPrice::factory()->create([
         'product_id' => $setInEuro->id,
         'currency_id' => $eur->id,
@@ -50,7 +50,7 @@ test('a product priced only in another currency is still for sale and converted 
     Http::fake(['api.nbp.pl/*' => Http::response($this->nbpTable)]);
     $pln = Currency::factory()->default()->create(['code' => 'PLN']);
     $eur = Currency::factory()->create(['code' => 'EUR']);
-    $product = productForSale($eur, [], ['tax_rate' => 8, 'net' => 1000, 'gross' => 1080]);
+    $product = productForSale($eur, ['is_featured' => true], ['tax_rate' => 8, 'net' => 1000, 'gross' => 1080]);
 
     $response = $this->get(route('home'));
 
@@ -67,7 +67,7 @@ test('prices are only shown in the set currency when the nbp rates are unavailab
     Http::fake(['api.nbp.pl/*' => Http::response(status: 500)]);
     $pln = Currency::factory()->default()->create(['code' => 'PLN']);
     Currency::factory()->create(['code' => 'EUR']);
-    productForSale($pln, [], ['tax_rate' => 23, 'net' => 10000, 'gross' => 12300]);
+    productForSale($pln, ['is_featured' => true], ['tax_rate' => 23, 'net' => 10000, 'gross' => 12300]);
 
     $response = $this->get(route('home'));
 

@@ -51,6 +51,7 @@ class SaveProductRequest extends FormRequest
             'slug' => $this->filled('slug') ? $this->input('slug') : Str::slug($this->string('name')->toString()),
             'is_promotion' => $this->boolean('is_promotion'),
             'is_featured' => $this->boolean('is_featured'),
+            'is_in_slider' => $this->boolean('is_in_slider'),
             'prices' => is_array($prices)
                 ? array_filter(
                     $prices,
@@ -97,6 +98,7 @@ class SaveProductRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:65535'],
             'is_promotion' => ['required', 'boolean'],
             'is_featured' => ['required', 'boolean'],
+            'is_in_slider' => ['required', 'boolean'],
             'kept_images' => ['array'],
             'kept_images.*' => ['string', Rule::in($product instanceof Product ? ($product->images ?? []) : [])],
             'images' => ['array', $this->maxImagesRule()],
@@ -166,6 +168,7 @@ class SaveProductRequest extends FormRequest
             description: $this->filled('description') ? $this->string('description')->toString() : null,
             isPromotion: $this->boolean('is_promotion'),
             isFeatured: $this->boolean('is_featured'),
+            isInSlider: $this->boolean('is_in_slider'),
             keptImages: $keptImages,
             newImages: $newImages,
             prices: array_map(

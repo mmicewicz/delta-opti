@@ -87,6 +87,9 @@ export function createColumns({
                                   () => 'Home page',
                               )
                             : null,
+                        row.original.isInSlider
+                            ? h(Badge, { variant: 'outline' }, () => 'Slider')
+                            : null,
                     ]),
                 ]),
         },

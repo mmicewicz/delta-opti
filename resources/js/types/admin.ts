@@ -95,6 +95,7 @@ export type Product = {
     images: ProductImage[];
     isPromotion: boolean;
     isFeatured: boolean;
+    isInSlider: boolean;
     currentPrices: ProductCurrentPrice[];
     stocks: ProductStock[];
 };

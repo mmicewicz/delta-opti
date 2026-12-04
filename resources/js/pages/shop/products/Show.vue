@@ -2,11 +2,11 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import PriceTag from '@/components/shop/atoms/PriceTag.vue';
-import ProductImage from '@/components/shop/atoms/ProductImage.vue';
 import QuantityInput from '@/components/shop/atoms/QuantityInput.vue';
 import ShopBadge from '@/components/shop/atoms/ShopBadge.vue';
 import StockStatus from '@/components/shop/atoms/StockStatus.vue';
 import AddToCartButton from '@/components/shop/molecules/AddToCartButton.vue';
+import ProductGallery from '@/components/shop/molecules/ProductGallery.vue';
 import { useShopPreferences } from '@/composables/useShopPreferences';
 import { show } from '@/routes/categories';
 import type { ShopProductDetails } from '@/types';
@@ -31,11 +31,7 @@ const quantity = ref(1);
     <article
         class="mx-auto grid w-[90%] max-w-7xl gap-10 lg:grid-cols-2 lg:gap-16"
     >
-        <ProductImage
-            :src="product.imageUrl"
-            :alt="product.name"
-            class="aspect-square rounded-[2rem]"
-        />
+        <ProductGallery :image-urls="product.imageUrls" :alt="product.name" />
 
         <div class="flex flex-col items-start gap-6 lg:py-6">
             <div class="flex flex-wrap items-center gap-3">
@@ -60,6 +56,7 @@ const quantity = ref(1);
                 :price="price"
                 :currency-code="preferences.currency.value?.code ?? null"
                 :show-net="preferences.showNet.value"
+                show-vat
                 size="xl"
             />
 

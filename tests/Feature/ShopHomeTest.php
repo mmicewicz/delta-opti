@@ -10,45 +10,57 @@ use App\Queries\Currencies\FindShopCurrency;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('the home page shows promoted and newest products for sale', function () {
+test('the home page shows each section the products marked for it', function () {
     $currency = Currency::factory()->default()->create(['code' => 'PLN']);
     $category = Category::factory()->create(['slug' => 'books']);
-    $promoted = productForSale($currency, ['is_promotion' => true, 'default_category_id' => $category->id]);
-    $regular = productForSale($currency, ['is_promotion' => false]);
-    Product::factory()->create(['is_promotion' => true, 'default_category_id' => Category::factory()]);
+    $unmarked = ['is_in_slider' => false, 'is_promotion' => false, 'is_featured' => false];
+    $slide = productForSale($currency, [...$unmarked, 'is_in_slider' => true, 'default_category_id' => $category->id]);
+    $promoted = productForSale($currency, [...$unmarked, 'is_promotion' => true]);
+    $featured = productForSale($currency, [...$unmarked, 'is_featured' => true]);
+    $everywhere = productForSale($currency, ['is_in_slider' => true, 'is_promotion' => true, 'is_featured' => true]);
+    productForSale($currency, $unmarked);
+    Product::factory()->create([...$unmarked, 'is_in_slider' => true, 'default_category_id' => Category::factory()]);
 
     $response = $this->get(route('home'));
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('shop/Home')
-        ->has('promotions', 1)
-        ->where('promotions.0.id', $promoted->id)
-        ->where('promotions.0.categorySlug', 'books')
+        ->has('slides', 2)
+        ->where('slides.0.id', $everywhere->id)
+        ->where('slides.1.id', $slide->id)
+        ->where('slides.1.categorySlug', 'books')
+        ->has('promotions', 2)
+        ->where('promotions.0.id', $everywhere->id)
+        ->where('promotions.1.id', $promoted->id)
         ->has('products', 2)
-        ->where('products.0.id', $regular->id)
-        ->where('products.1.id', $promoted->id)
+        ->where('products.0.id', $everywhere->id)
+        ->where('products.1.id', $featured->id)
         ->where('shop.currency.code', 'PLN')
         ->where('shop.purchaseType', 'private')
         ->where('shop.cartItemsCount', 0)
     );
 });
 
-test('the home page lists at most eight products', function () {
+test('the home page limits each section', function () {
     $currency = Currency::factory()->default()->create();
     foreach (range(1, 9) as $i) {
-        productForSale($currency);
+        productForSale($currency, ['is_in_slider' => true, 'is_promotion' => true, 'is_featured' => true]);
     }
 
     $response = $this->get(route('home'));
 
-    $response->assertInertia(fn (Assert $page) => $page->has('products', 8));
+    $response->assertInertia(fn (Assert $page) => $page
+        ->has('slides', 5)
+        ->has('promotions', 4)
+        ->has('products', 8)
+    );
 });
 
 test('the home page leaves out products without an active category', function () {
     $currency = Currency::factory()->default()->create();
-    productForSale($currency, ['default_category_id' => Category::factory()->inactive()]);
+    productForSale($currency, ['is_featured' => true, 'default_category_id' => Category::factory()->inactive()]);
     ProductPrice::factory()->create([
-        'product_id' => Product::factory()->create(['default_category_id' => null]),
+        'product_id' => Product::factory()->create(['is_featured' => true, 'default_category_id' => null]),
         'currency_id' => $currency->id,
     ]);
 

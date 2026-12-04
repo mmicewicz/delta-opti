@@ -38,6 +38,7 @@ class UpdateProduct
                 'images' => [...$data->keptImages, ...$newImages],
                 'is_promotion' => $data->isPromotion,
                 'is_featured' => $data->isFeatured,
+                'is_in_slider' => $data->isInSlider,
             ]);
 
             $this->pushProductPrices->handle($product, $data->prices);
