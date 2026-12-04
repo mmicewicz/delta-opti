@@ -12,7 +12,7 @@ class DeleteProduct
      */
     public function handle(Product $product): void
     {
-        $images = $product->images ?? [];
+        $images = Product::storedImages($product->images ?? []);
 
         $product->delete();
 

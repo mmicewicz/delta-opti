@@ -25,7 +25,7 @@ class UpdateProduct
     {
         $newImages = $this->storeProductImages->handle($data->newImages);
 
-        $removedImages = array_values(array_diff($product->images ?? [], $data->keptImages));
+        $removedImages = Product::storedImages(array_diff($product->images ?? [], $data->keptImages));
 
         DB::transaction(function () use ($product, $data, $newImages): void {
             $product->update([

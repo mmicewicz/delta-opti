@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -86,7 +87,9 @@ class Product extends Model
     }
 
     /**
-     * Get the stored images with their public URLs.
+     * Get the images with their public URLs. An image is either a path on
+     * the images disk or an external URL (like the seeded demo images),
+     * which is used as it is.
      *
      * @return list<array{path: string, url: string}>
      */
@@ -95,8 +98,28 @@ class Product extends Model
         $disk = Storage::disk(self::IMAGES_DISK);
 
         return array_map(
-            fn (string $path): array => ['path' => $path, 'url' => $disk->url($path)],
+            fn (string $path): array => ['path' => $path, 'url' => self::isExternalImage($path) ? $path : $disk->url($path)],
             $this->images ?? [],
         );
+    }
+
+    /**
+     * Keep only the images stored on the images disk, leaving out external
+     * URLs, which have no file to delete.
+     *
+     * @param  array<int, string>  $images
+     * @return list<string>
+     */
+    public static function storedImages(array $images): array
+    {
+        return array_values(array_filter($images, fn (string $image): bool => ! self::isExternalImage($image)));
+    }
+
+    /**
+     * Determine whether the image is an external URL instead of a stored file.
+     */
+    public static function isExternalImage(string $image): bool
+    {
+        return Str::isUrl($image, ['http', 'https']);
     }
 }

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
+use App\Helpers\OrderNumber;
 use App\Models\Carrier;
 use App\Models\Currency;
 use App\Models\Order;
@@ -11,6 +12,7 @@ use App\Models\PaymentMethod;
 use App\Models\ProductPrice;
 use DateTime;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class OrderSeeder extends Seeder
 {
@@ -18,7 +20,9 @@ class OrderSeeder extends Seeder
      * Seed 20 orders from the last 30 days, in random statuses, each with a
      * few products at their current price in the default currency. Stock is
      * not decreased: these are sample data, not placed orders. The dates are
-     * created in order, so the ids follow them as with real orders.
+     * created in order, so the ids follow them as with real orders. The
+     * numbers are given here, as the seeders run without the model events
+     * that number orders.
      */
     public function run(): void
     {
@@ -54,6 +58,7 @@ class OrderSeeder extends Seeder
                     'payment_method_name' => $paymentMethod->name,
                     'carrier_id' => $carrier->id,
                     'carrier_name' => $carrier->name,
+                    'number' => OrderNumber::forOrder(Carbon::instance($createdAt)),
                     'created_at' => $createdAt,
                     'updated_at' => $createdAt,
                 ]);

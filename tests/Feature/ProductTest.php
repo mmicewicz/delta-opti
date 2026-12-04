@@ -406,6 +406,30 @@ test('product images are stored on upload and deleted when removed', function ()
     Storage::disk('public')->assertMissing($removed);
 });
 
+test('external image urls are used as they are and only stored images are deleted', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('products/photo.jpg', 'image');
+    $user = User::factory()->create();
+    $url = 'https://example.com/images/photo.jpg';
+    $product = Product::factory()->create(['images' => [$url, 'products/photo.jpg']]);
+
+    expect(array_column($product->imagesWithUrls(), 'url'))
+        ->toBe([$url, Storage::disk('public')->url('products/photo.jpg')]);
+
+    $this
+        ->actingAs($user)
+        ->patch(route('admin.products.update', $product), [
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'slug' => $product->slug,
+            'kept_images' => ['products/photo.jpg'],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($product->fresh()->images)->toBe(['products/photo.jpg']);
+    Storage::disk('public')->assertExists('products/photo.jpg');
+});
+
 test('kept images must belong to the product', function () {
     $user = User::factory()->create();
     $product = Product::factory()->create(['images' => ['products/own.jpg']]);
