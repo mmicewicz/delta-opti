@@ -43,6 +43,7 @@ test('the carts index page lists carts with their product count and total at cur
         ->where('carts.data.0.unitsCount', 3)
         ->where('carts.data.0.totalGross', 2460)
         ->missing('carts.data.0.items')
+        ->missing('carts.data.0.sessionId')
     );
 });
 
@@ -66,7 +67,8 @@ test('the cart details price items at the current price in the cart currency and
         ->assertJsonPath('items.0.gross', 1230)
         ->assertJsonPath('items.1.gross', null)
         ->assertJsonPath('totalNet', 2000)
-        ->assertJsonPath('totalGross', 2460);
+        ->assertJsonPath('totalGross', 2460)
+        ->assertJsonMissingPath('sessionId');
 });
 
 test('guests cannot read cart details', function () {

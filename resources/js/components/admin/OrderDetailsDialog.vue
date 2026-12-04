@@ -122,15 +122,11 @@ const shippingLines = computed(() =>
 const billingLines = computed(() =>
     order.value
         ? [
-              order.value.billingCompany,
-              order.value.billingTaxNumber
-                  ? `NIP: ${order.value.billingTaxNumber}`
-                  : null,
               order.value.billingName,
               order.value.billingAddress,
               `${order.value.billingPostalCode} ${order.value.billingCity}`,
               order.value.billingCountry,
-          ].filter((line): line is string => Boolean(line))
+          ]
         : [],
 );
 </script>
@@ -138,7 +134,7 @@ const billingLines = computed(() =>
 <template>
     <Dialog :open="props.open" @update:open="emit('update:open', $event)">
         <DialogContent
-            class="max-h-[95vh] grid-cols-1 overflow-x-hidden overflow-y-auto sm:max-w-3xl"
+            class="max-h-[95vh] grid-cols-1 overflow-x-hidden overflow-y-auto sm:max-w-6xl"
             data-test="order-details"
         >
             <DialogHeader>
@@ -227,6 +223,18 @@ const billingLines = computed(() =>
                         >
                             {{ line }}
                         </p>
+                        <dl
+                            class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 pt-1"
+                        >
+                            <dt>Company</dt>
+                            <dd class="text-muted-foreground">
+                                {{ order.billingCompany ?? '—' }}
+                            </dd>
+                            <dt>Tax ID</dt>
+                            <dd class="text-muted-foreground">
+                                {{ order.billingTaxNumber ?? '—' }}
+                            </dd>
+                        </dl>
                     </section>
                     <section class="space-y-1">
                         <h3 class="font-medium">Payment</h3>

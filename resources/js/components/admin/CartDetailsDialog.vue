@@ -74,7 +74,7 @@ const money = (amount: number | null): string =>
 <template>
     <Dialog :open="props.open" @update:open="emit('update:open', $event)">
         <DialogContent
-            class="max-h-[95vh] grid-cols-1 overflow-x-hidden overflow-y-auto sm:max-w-3xl"
+            class="max-h-[95vh] grid-cols-1 overflow-x-hidden overflow-y-auto sm:max-w-6xl"
             data-test="cart-details"
         >
             <DialogHeader>
@@ -96,15 +96,7 @@ const money = (amount: number | null): string =>
             </p>
 
             <div v-else-if="cart" class="min-w-0 space-y-6">
-                <dl class="grid gap-4 text-sm sm:grid-cols-3">
-                    <div class="space-y-1">
-                        <dt class="font-medium">Session</dt>
-                        <dd
-                            class="font-mono text-xs break-all text-muted-foreground"
-                        >
-                            {{ cart.sessionId }}
-                        </dd>
-                    </div>
+                <dl class="grid gap-4 text-sm sm:grid-cols-2">
                     <div class="space-y-1">
                         <dt class="font-medium">Created</dt>
                         <dd class="text-muted-foreground">
