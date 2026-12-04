@@ -2,6 +2,7 @@
 
 namespace App\Queries\Carts;
 
+use App\Helpers\CartPricing;
 use App\Models\Cart;
 use App\Queries\ProductPrices\ListCurrentProductPrices;
 use Illuminate\Pagination\LengthAwarePaginator;

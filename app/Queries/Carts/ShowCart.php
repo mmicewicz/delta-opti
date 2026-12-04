@@ -2,9 +2,11 @@
 
 namespace App\Queries\Carts;
 
+use App\Helpers\CartPricing;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Queries\ProductPrices\ListCurrentProductPrices;
+use Illuminate\Support\Collection;
 
 class ShowCart
 {
@@ -18,11 +20,11 @@ class ShowCart
      * A product without a price in that currency has null amounts and is
      * left out of the totals. Amounts are in the minor unit.
      *
-     * @return array{id: int, currencyCode: string, totalNet: int, totalGross: int, items: list<array{id: int, productId: int, productName: string, productSku: string, quantity: int, taxRate: int|null, net: int|null, gross: int|null}>, createdAt: string|null, updatedAt: string|null}
+     * @return array{id: int, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int, productName: string, productSku: string, quantity: int, taxRate: int|null, net: int|null, gross: int|null}>, createdAt: string|null, updatedAt: string|null}
      */
     public function handle(Cart $cart): array
     {
-        $cart->loadMissing(['currency', 'items.product']);
+        $cart->loadMissing(['currency:id,code', 'items.product:id,name,sku']);
 
         /** @var list<int> $productIds */
         $productIds = $cart->items->pluck('product_id')->all();
@@ -48,9 +50,7 @@ class ShowCart
                         'net' => $price['net'] ?? null,
                         'gross' => $price['gross'] ?? null,
                     ];
-                })
-                ->values()
-                ->all(),
+                }),
             'createdAt' => $cart->created_at?->toIso8601String(),
             'updatedAt' => $cart->updated_at?->toIso8601String(),
         ];
