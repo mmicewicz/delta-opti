@@ -31,10 +31,10 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
-import { formatDateTime, orderStatusVariants } from '@/lib/orders';
+import { formatDateTime, orderStatusClasses } from '@/lib/orders';
 import { show } from '@/routes/admin/orders';
 import { update as updateStatus } from '@/routes/admin/orders/status';
-import type { Order, OrderStatus, OrderStatusOption } from '@/types';
+import type { Order, OrderStatusOption } from '@/types';
 
 type Props = {
     open: boolean;
@@ -101,8 +101,6 @@ const changeStatus = (value: unknown) => {
     );
 };
 
-const statusVariant = (status: OrderStatus) => orderStatusVariants[status];
-
 const money = (amount: number): string =>
     order.value ? formatMoney(amount, order.value.currencyCode) : '—';
 
@@ -142,7 +140,7 @@ const billingLines = computed(() =>
                 <DialogDescription>
                     {{
                         order
-                            ? `Placed ${formatDateTime(order.createdAt)}`
+                            ? `Placed ${formatDateTime(order.createdAt)} · ${order.paidAt ? `paid ${formatDateTime(order.paidAt)}` : 'not paid'}`
                             : 'Loading the order…'
                     }}
                 </DialogDescription>
@@ -191,7 +189,10 @@ const billingLines = computed(() =>
                             </SelectContent>
                         </Select>
                     </div>
-                    <Badge :variant="statusVariant(order.status)" class="mb-2">
+                    <Badge
+                        variant="outline"
+                        :class="['mb-2', orderStatusClasses[order.status]]"
+                    >
                         {{ order.statusLabel }}
                     </Badge>
                     <Spinner

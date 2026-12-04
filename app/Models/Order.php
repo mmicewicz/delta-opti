@@ -48,6 +48,7 @@ use Illuminate\Support\Carbon;
  * @property string $payment_method_name
  * @property int|null $carrier_id
  * @property string $carrier_name
+ * @property Carbon|null $paid_at
  * @property Carbon|null $fulfilled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -75,6 +76,7 @@ use Illuminate\Support\Carbon;
     'payment_method_name',
     'carrier_id',
     'carrier_name',
+    'paid_at',
     'fulfilled_at',
 ])]
 class Order extends Model
@@ -100,6 +102,7 @@ class Order extends Model
     {
         return [
             'status' => OrderStatus::class,
+            'paid_at' => 'datetime',
             'fulfilled_at' => 'datetime',
         ];
     }

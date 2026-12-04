@@ -10,10 +10,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
-import { formatDateTime } from '@/lib/orders';
-import type { BadgeVariant } from '@/lib/orders';
+import { cartStatuses, formatDateTime } from '@/lib/orders';
 import { sortableHeader } from '@/lib/sorting';
-import type { CartListItem, CartStatus } from '@/types';
+import type { CartListItem } from '@/types';
 
 type ColumnActions = {
     onShow: (cart: CartListItem) => void;
@@ -21,15 +20,6 @@ type ColumnActions = {
 };
 
 const quantityFormatter = new Intl.NumberFormat(MONEY_LOCALE);
-
-const cartStatuses: Record<
-    CartStatus,
-    { label: string; variant: BadgeVariant }
-> = {
-    paid: { label: 'Paid', variant: 'default' },
-    reserving: { label: 'Reserving', variant: 'secondary' },
-    expired: { label: 'Expired', variant: 'outline' },
-};
 
 export function createColumns({
     onShow,
@@ -53,11 +43,19 @@ export function createColumns({
             cell: ({ row }) =>
                 h(
                     'div',
-                    {
-                        class: 'text-right tabular-nums',
-                        title: `${quantityFormatter.format(row.original.unitsCount)} units`,
-                    },
+                    { class: 'text-right tabular-nums' },
                     quantityFormatter.format(row.original.productsCount),
+                ),
+        },
+        {
+            id: 'units',
+            accessorKey: 'unitsCount',
+            header: sortableHeader('Units', { alignRight: true }),
+            cell: ({ row }) =>
+                h(
+                    'div',
+                    { class: 'text-right tabular-nums' },
+                    quantityFormatter.format(row.original.unitsCount),
                 ),
         },
         {
@@ -69,7 +67,8 @@ export function createColumns({
                 return h(
                     Badge,
                     {
-                        variant: cartStatuses[status].variant,
+                        variant: 'outline',
+                        class: cartStatuses[status].classes,
                         title:
                             status === 'paid'
                                 ? `Paid ${formatDateTime(paidAt)}`
@@ -92,7 +91,8 @@ export function createColumns({
         },
         {
             id: 'total',
-            header: () => h('div', { class: 'text-right' }, 'Total'),
+            accessorKey: 'totalGross',
+            header: sortableHeader('Total', { alignRight: true }),
             cell: ({ row }) =>
                 h(
                     'div',

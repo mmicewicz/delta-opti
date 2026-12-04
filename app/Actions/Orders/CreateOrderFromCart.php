@@ -53,6 +53,7 @@ class CreateOrderFromCart
 
             $order = new Order([
                 'status' => OrderStatus::Paid,
+                'paid_at' => $cart->paid_at,
                 'currency_id' => $cart->currency_id,
                 'currency_code' => $cart->currency->code,
                 'first_name' => $buyer->firstName,

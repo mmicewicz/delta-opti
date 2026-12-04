@@ -18,7 +18,7 @@ class ShowOrder
      * from once the order is fulfilled, and the order lists the statuses a
      * worker may set by hand now.
      *
-     * @return array{id: int, number: string, status: string, statusLabel: string, settableStatuses: list<string>, awaitsFulfilment: bool, fulfilledAt: string|null, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int|null, productName: string, productSku: string, taxRate: int, net: int, gross: int, quantity: int, shipments: list<array{placeName: string, quantity: int}>}>, createdAt: string|null}
+     * @return array{id: int, number: string, status: string, statusLabel: string, settableStatuses: list<string>, awaitsFulfilment: bool, paidAt: string|null, fulfilledAt: string|null, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int|null, productName: string, productSku: string, taxRate: int, net: int, gross: int, quantity: int, shipments: list<array{placeName: string, quantity: int}>}>, createdAt: string|null}
      */
     public function handle(Order $order): array
     {
@@ -34,6 +34,7 @@ class ShowOrder
                 OrderStatus::settableByHand($order->fulfilled_at !== null),
             ),
             'awaitsFulfilment' => $order->awaitsFulfilment(),
+            'paidAt' => $order->paid_at?->toIso8601String(),
             'fulfilledAt' => $order->fulfilled_at?->toIso8601String(),
             'firstName' => $order->first_name,
             'lastName' => $order->last_name,

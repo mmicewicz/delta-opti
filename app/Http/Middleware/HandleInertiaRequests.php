@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Queries\Currencies\FindDefaultCurrency;
+use App\Queries\Orders\CountOrdersAwaitingFulfilment;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -52,6 +53,7 @@ class HandleInertiaRequests extends Middleware
             'currentTeam' => null,
             'teams' => [],
             'defaultCurrency' => fn () => app(FindDefaultCurrency::class)->handle(),
+            'ordersAwaitingFulfilment' => fn () => $user ? app(CountOrdersAwaitingFulfilment::class)->handle() : 0,
         ];
     }
 }

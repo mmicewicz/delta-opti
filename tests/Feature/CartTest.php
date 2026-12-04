@@ -128,3 +128,21 @@ test('the carts listing tells paid carts from reserving and expired ones', funct
     'fresh' => ['reserving', 'reserving', false],
     'expired' => ['expired', 'expired', false],
 ]);
+
+test('carts can be sorted by their units and their total at current prices', function (string $column) {
+    $user = User::factory()->create();
+    $smaller = CartItem::factory()->create(['quantity' => 1]);
+    ProductPrice::factory()->create(['product_id' => $smaller->product_id, 'currency_id' => $smaller->cart->currency_id, 'gross' => 1000]);
+    $larger = CartItem::factory()->create(['quantity' => 3]);
+    ProductPrice::factory()->create(['product_id' => $larger->product_id, 'currency_id' => $larger->cart->currency_id, 'gross' => 1000]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.carts.index', ['sort' => $column, 'direction' => 'desc']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('carts.data.0.id', $larger->cart_id)
+        ->where('carts.data.0.totalGross', 3000)
+        ->where('carts.data.1.id', $smaller->cart_id)
+    );
+})->with(['units', 'total']);

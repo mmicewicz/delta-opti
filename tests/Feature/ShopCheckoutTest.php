@@ -152,6 +152,7 @@ test('an empty cart cannot be checked out', function () {
 
 test('placing the order pays for the cart and makes a paid order from it, without touching the stock yet', function () {
     [$sessionId, $item] = cartWithProduct(quantity: 2, inStock: 5);
+    ProductStock::factory()->create(['product_id' => $item->product_id, 'quantity' => 1]);
     $details = checkoutDetails();
     $orderNumber = str_replace('CART/', 'ORD/', $item->cart->number);
 
@@ -166,8 +167,27 @@ test('placing the order pays for the cart and makes a paid order from it, withou
         ->and($order->status)->toBe(OrderStatus::Paid)
         ->and($order->email)->toBe($details['email'])
         ->and($order->carrier_id)->toBe($details['carrier_id'])
+        ->and($order->paid_at)->not->toBeNull()
+        ->and($order->fulfilled_at)->toBeNull()
         ->and($order->items()->sole()->only(['product_id', 'quantity']))->toBe(['product_id' => $item->product_id, 'quantity' => 2])
-        ->and(ProductStock::query()->where('product_id', $item->product_id)->value('quantity'))->toBe(5);
+        ->and((int) ProductStock::query()->where('product_id', $item->product_id)->sum('quantity'))->toBe(6);
+});
+
+test('an order whose products are each held in a single place is fulfilled from it right away', function () {
+    [$sessionId, $item] = cartWithProduct(quantity: 2, inStock: 5);
+    $emptyPlace = ProductStock::factory()->create(['product_id' => $item->product_id, 'quantity' => 0]);
+
+    $this->withCookie(config('session.cookie'), $sessionId)
+        ->post(route('checkout.store'), checkoutDetails())
+        ->assertRedirect(route('checkout.thank-you'));
+
+    $order = Order::query()->sole();
+    $stock = ProductStock::query()->where('product_id', $item->product_id)->where('quantity', '>', 0)->sole();
+    expect($order->status)->toBe(OrderStatus::Fulfilled)
+        ->and($order->fulfilled_at)->not->toBeNull()
+        ->and($stock->quantity)->toBe(3)
+        ->and($order->items()->sole()->shipments()->sole()->only(['place_id', 'quantity']))->toBe(['place_id' => $stock->place_id, 'quantity' => 2])
+        ->and($emptyPlace->refresh()->quantity)->toBe(0);
 });
 
 test('the thank-you page shows the number of the placed order', function () {

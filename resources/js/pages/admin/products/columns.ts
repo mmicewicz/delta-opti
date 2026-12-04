@@ -10,6 +10,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
+import { reservationClasses } from '@/lib/orders';
 import { sortableHeader } from '@/lib/sorting';
 import type { Category, DefaultCurrency, Place, Product } from '@/types';
 
@@ -116,19 +117,16 @@ export function createColumns({
             },
         },
         {
-            id: 'price',
-            header: () => {
-                const label =
-                    priceType === 'gross' ? 'Gross price' : 'Net price';
-
-                return h(
-                    'div',
-                    { class: 'text-right' },
-                    defaultCurrency
-                        ? `${label} (${defaultCurrency.code})`
-                        : label,
-                );
-            },
+            id: priceType === 'gross' ? 'grossPrice' : 'netPrice',
+            accessorFn: (product) =>
+                product.currentPrices.find(
+                    (currentPrice) =>
+                        currentPrice.currencyId === defaultCurrency?.id,
+                )?.[priceType],
+            header: sortableHeader(
+                `${priceType === 'gross' ? 'Gross price' : 'Net price'}${defaultCurrency ? ` (${defaultCurrency.code})` : ''}`,
+                { alignRight: true },
+            ),
             cell: ({ row }) => {
                 const price = row.original.currentPrices.find(
                     (currentPrice) =>
@@ -158,7 +156,9 @@ export function createColumns({
         },
         {
             id: 'stock',
-            header: () => h('div', { class: 'text-right' }, 'Stock'),
+            accessorFn: (product) =>
+                product.stocks.reduce((sum, stock) => sum + stock.quantity, 0),
+            header: sortableHeader('Stock', { alignRight: true }),
             cell: ({ row }) => {
                 const { stocks, reserved } = row.original;
                 const total = stocks.reduce(
@@ -170,8 +170,8 @@ export function createColumns({
                     total - reserved.inCarts - reserved.inOrders,
                 );
                 const reservationBadge = (
-                    label: string,
                     quantity: number,
+                    classes: string,
                     title: string,
                 ) =>
                     quantity > 0
@@ -179,46 +179,50 @@ export function createColumns({
                               Badge,
                               {
                                   variant: 'outline',
-                                  class: 'px-1.5 text-[10px] tabular-nums',
+                                  class: [
+                                      'h-5 min-w-5 px-1.5 text-[11px] tabular-nums',
+                                      classes,
+                                  ],
                                   title,
                               },
-                              () =>
-                                  `${label} ${quantityFormatter.format(quantity)}`,
+                              () => quantityFormatter.format(quantity),
                           )
                         : null;
 
-                return h('div', { class: 'flex flex-col items-end gap-1' }, [
-                    h(
-                        'div',
-                        {
-                            class: [
-                                'font-medium tabular-nums',
-                                { 'text-destructive': !free },
-                            ],
-                            title: [
-                                ...stocks.map(
-                                    (stock) =>
-                                        `${placeNames.get(stock.placeId) ?? '—'}: ${quantityFormatter.format(stock.quantity)}`,
-                                ),
-                                `Free to sell: ${quantityFormatter.format(free)}`,
-                            ].join('\n'),
-                            'data-test': 'product-stock',
-                        },
-                        quantityFormatter.format(total),
-                    ),
-                    h('div', { class: 'flex gap-1' }, [
+                return h(
+                    'div',
+                    { class: 'flex items-center justify-end gap-1.5' },
+                    [
                         reservationBadge(
-                            'Carts',
                             reserved.inCarts,
-                            'Reserved in carts that have not expired',
+                            reservationClasses.inCarts,
+                            `${quantityFormatter.format(reserved.inCarts)} reserved in carts`,
                         ),
                         reservationBadge(
-                            'Orders',
                             reserved.inOrders,
-                            'Reserved in orders waiting for fulfilment',
+                            reservationClasses.inOrders,
+                            `${quantityFormatter.format(reserved.inOrders)} reserved in orders waiting for fulfilment`,
                         ),
-                    ]),
-                ]);
+                        h(
+                            'span',
+                            {
+                                class: [
+                                    'font-medium tabular-nums',
+                                    { 'text-destructive': !free },
+                                ],
+                                title: [
+                                    ...stocks.map(
+                                        (stock) =>
+                                            `${placeNames.get(stock.placeId) ?? '—'}: ${quantityFormatter.format(stock.quantity)}`,
+                                    ),
+                                    `Free to sell: ${quantityFormatter.format(free)}`,
+                                ].join('\n'),
+                                'data-test': 'product-stock',
+                            },
+                            quantityFormatter.format(total),
+                        ),
+                    ],
+                );
             },
         },
         {

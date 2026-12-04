@@ -56,6 +56,7 @@ class OrderSeeder extends Seeder
                 ->status($status)
                 ->when(fake()->boolean(30), fn ($factory) => $factory->forCompany())
                 ->create([
+                    'paid_at' => $status === OrderStatus::Ordered ? null : $createdAt,
                     'fulfilled_at' => in_array($status, [OrderStatus::Fulfilled, OrderStatus::Delivered], true) ? $createdAt : null,
                     'currency_id' => $currency->id,
                     'currency_code' => $currency->code,

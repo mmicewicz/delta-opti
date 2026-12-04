@@ -163,8 +163,10 @@ export type OrderListItem = {
     lastName: string;
     email: string;
     currencyCode: string;
+    unitsCount: number;
     totalGross: number;
     awaitsFulfilment: boolean;
+    paidAt: string | null;
     createdAt: string | null;
 };
 

@@ -9,8 +9,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatMoney } from '@/composables/useMoney';
-import { formatDateTime, orderStatusVariants } from '@/lib/orders';
+import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
+import { formatDateTime, orderStatusClasses } from '@/lib/orders';
 import { sortableHeader } from '@/lib/sorting';
 import type { OrderListItem } from '@/types';
 
@@ -19,6 +19,8 @@ type ColumnActions = {
     onFulfil: (order: OrderListItem) => void;
     onDelete: (order: OrderListItem) => void;
 };
+
+const quantityFormatter = new Intl.NumberFormat(MONEY_LOCALE);
 
 export function createColumns({
     onShow,
@@ -47,6 +49,21 @@ export function createColumns({
                 ),
         },
         {
+            accessorKey: 'paidAt',
+            header: sortableHeader('Paid'),
+            cell: ({ row }) =>
+                h(
+                    'span',
+                    {
+                        class: [
+                            'text-sm whitespace-nowrap',
+                            { 'text-muted-foreground': !row.original.paidAt },
+                        ],
+                    },
+                    formatDateTime(row.original.paidAt),
+                ),
+        },
+        {
             id: 'customer',
             accessorFn: (order) => order.lastName,
             header: sortableHeader('Customer'),
@@ -71,10 +88,22 @@ export function createColumns({
                 h(
                     Badge,
                     {
-                        variant: orderStatusVariants[row.original.status],
+                        variant: 'outline',
+                        class: orderStatusClasses[row.original.status],
                         'data-test': 'order-status',
                     },
                     () => row.original.statusLabel,
+                ),
+        },
+        {
+            id: 'units',
+            accessorKey: 'unitsCount',
+            header: sortableHeader('Units', { alignRight: true }),
+            cell: ({ row }) =>
+                h(
+                    'div',
+                    { class: 'text-right tabular-nums' },
+                    quantityFormatter.format(row.original.unitsCount),
                 ),
         },
         {

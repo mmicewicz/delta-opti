@@ -18,6 +18,7 @@ class PlaceOrder
         private readonly ListAvailableUnits $listAvailableUnits,
         private readonly PayForCart $payForCart,
         private readonly CreateOrderFromCart $createOrderFromCart,
+        private readonly FulfilOrderFromSinglePlace $fulfilOrderFromSinglePlace,
     ) {}
 
     /**
@@ -27,7 +28,9 @@ class PlaceOrder
      * checkout, so the units are counted again, with the cart's products
      * locked, before anything is paid. The reservation passes from the cart
      * to the order within the same transaction, so no other buyer can take
-     * the units in between.
+     * the units in between. An order every product of which is held in a
+     * single place is fulfilled from it right away; any other waits for a
+     * worker.
      *
      * @throws ValidationException when the cart was paid already, or holds more units than are free.
      */
@@ -58,7 +61,10 @@ class PlaceOrder
 
             $this->payForCart->handle($cart);
 
-            return $this->createOrderFromCart->handle($cart, $buyer);
+            $order = $this->createOrderFromCart->handle($cart, $buyer);
+            $this->fulfilOrderFromSinglePlace->handle($order);
+
+            return $order->refresh();
         }, attempts: 3);
     }
 }
