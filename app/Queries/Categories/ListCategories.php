@@ -23,7 +23,7 @@ class ListCategories
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'isActive' => $category->is_active,
-                'productsCount' => $category->products_count,
+                'productsCount' => (int) $category->getAttribute('products_count'),
             ]);
     }
 }

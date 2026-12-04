@@ -1,5 +1,9 @@
 <?php
 
+use App\Models\Category;
+use App\Models\Currency;
+use App\Models\Product;
+use App\Models\ProductPrice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,4 +51,27 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Create a product the shop sells in the given currency: in an active
+ * category and with a current price in that currency.
+ *
+ * @param  array<string, mixed>  $attributes
+ * @param  array<string, mixed>  $priceAttributes
+ */
+function productForSale(Currency $currency, array $attributes = [], array $priceAttributes = []): Product
+{
+    $product = Product::factory()->create([
+        'default_category_id' => Category::factory(),
+        ...$attributes,
+    ]);
+
+    ProductPrice::factory()->create([
+        'product_id' => $product->id,
+        'currency_id' => $currency->id,
+        ...$priceAttributes,
+    ]);
+
+    return $product;
 }

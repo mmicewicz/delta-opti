@@ -11,6 +11,9 @@ use Illuminate\Http\Request;
  */
 readonly class SortData
 {
+    /**
+     * @param  'asc'|'desc'  $direction
+     */
     public function __construct(
         public ?string $column = null,
         public string $direction = 'asc',

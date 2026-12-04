@@ -12,14 +12,22 @@ import {
 import type { Currency } from '@/types';
 
 function sortableHeader(label: string) {
-    return ({ column }: { column: { toggleSorting: (desc?: boolean) => void; getIsSorted: () => false | 'asc' | 'desc' } }) =>
+    return ({
+        column,
+    }: {
+        column: {
+            toggleSorting: (desc?: boolean) => void;
+            getIsSorted: () => false | 'asc' | 'desc';
+        };
+    }) =>
         h(
             Button,
             {
                 variant: 'ghost',
                 size: 'sm',
                 class: '-ml-3',
-                onClick: () => column.toggleSorting(column.getIsSorted() === 'asc'),
+                onClick: () =>
+                    column.toggleSorting(column.getIsSorted() === 'asc'),
             },
             () => [label, h(ArrowUpDown, { class: 'ml-2 h-4 w-4' })],
         );
@@ -58,7 +66,11 @@ export function createColumns({
                 h('div', { class: 'flex gap-1' }, [
                     h(
                         Badge,
-                        { variant: row.original.isActive ? 'secondary' : 'outline' },
+                        {
+                            variant: row.original.isActive
+                                ? 'secondary'
+                                : 'outline',
+                        },
                         () => (row.original.isActive ? 'Active' : 'Inactive'),
                     ),
                     row.original.isDefault
