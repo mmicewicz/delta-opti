@@ -56,6 +56,7 @@ test('the buyer can change the quantity of a product in the cart', function () {
 
     $this->withCookie(config('session.cookie'), $sessionId)
         ->patch(route('cart.items.update', $item->product_id), ['quantity' => 4])
+        ->assertRedirect(route('cart.show'))
         ->assertSessionHasNoErrors();
 
     expect($item->refresh()->quantity)->toBe(4);
@@ -76,7 +77,7 @@ test('the buyer can remove a product from the cart', function () {
 
     $this->withCookie(config('session.cookie'), $sessionId)
         ->delete(route('cart.items.destroy', $item->product_id))
-        ->assertRedirect();
+        ->assertRedirect(route('cart.show'));
 
     $this->assertModelMissing($item);
 });

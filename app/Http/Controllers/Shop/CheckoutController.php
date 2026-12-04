@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Shop;
 
 use App\Helpers\OrderNumber;
 use App\Http\Controllers\Controller;
-use App\Models\Carrier;
-use App\Models\Cart;
-use App\Models\PaymentMethod;
+use App\Queries\Carriers\ListActiveCarriers;
+use App\Queries\Carts\FindShopCart;
 use App\Queries\Carts\ShowShopCart;
+use App\Queries\PaymentMethods\ListActivePaymentMethods;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,8 +26,12 @@ class CheckoutController extends Controller
      * payment, chosen from the active carriers and payment methods. An
      * empty cart has nothing to check out.
      */
-    public function create(Request $request, ShowShopCart $showShopCart): Response|RedirectResponse
-    {
+    public function create(
+        Request $request,
+        ShowShopCart $showShopCart,
+        ListActiveCarriers $listActiveCarriers,
+        ListActivePaymentMethods $listActivePaymentMethods,
+    ): Response|RedirectResponse {
         $items = $showShopCart->handle($request->session()->getId());
 
         if ($items->isEmpty()) {
@@ -36,24 +40,8 @@ class CheckoutController extends Controller
 
         return Inertia::render('shop/Checkout', [
             'items' => $items,
-            'carriers' => Carrier::query()
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get()
-                ->map(fn (Carrier $carrier): array => [
-                    'id' => $carrier->id,
-                    'name' => $carrier->name,
-                    'logoUrl' => $carrier->logo_url,
-                ]),
-            'paymentMethods' => PaymentMethod::query()
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get()
-                ->map(fn (PaymentMethod $paymentMethod): array => [
-                    'id' => $paymentMethod->id,
-                    'name' => $paymentMethod->name,
-                    'logoUrl' => $paymentMethod->logo_url,
-                ]),
+            'carriers' => $listActiveCarriers->handle(),
+            'paymentMethods' => $listActivePaymentMethods->handle(),
         ]);
     }
 
@@ -63,12 +51,9 @@ class CheckoutController extends Controller
      * order, its validation and the stock decrease come with the order
      * action.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, FindShopCart $findShopCart): RedirectResponse
     {
-        $cart = Cart::query()
-            ->where('session_id', $request->session()->getId())
-            ->whereHas('items')
-            ->first();
+        $cart = $findShopCart->handle($request->session()->getId());
 
         if ($cart === null) {
             return to_route('cart.show');

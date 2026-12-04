@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Shop;
 
 use App\Models\CartItem;
+use App\Models\Product;
 use App\Models\ProductStock;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,6 +63,14 @@ class AddToCartRequest extends FormRequest
         return [
             'product_id.exists' => __('This product is not for sale.'),
         ];
+    }
+
+    /**
+     * Get the validated product to add.
+     */
+    public function product(): Product
+    {
+        return Product::query()->findOrFail($this->integer('product_id'));
     }
 
     /**
