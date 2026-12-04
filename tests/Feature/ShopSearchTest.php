@@ -49,3 +49,35 @@ test('the search without a phrase lists no products', function () {
         ->where('products', null)
     );
 });
+
+test('the search finds a product by a pasted SKU with its label', function (string $pasted) {
+    $currency = Currency::factory()->default()->create();
+    $product = productForSale($currency, ['sku' => 'TZV-78438']);
+    productForSale($currency, ['sku' => 'ABC-12345']);
+
+    $response = $this->get(route('search', ['q' => $pasted]));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('search', 'TZV-78438')
+        ->has('products.data', 1)
+        ->where('products.data.0.id', $product->id)
+    );
+})->with([
+    'colon' => 'SKU: TZV-78438',
+    'lower case, no space' => 'sku:TZV-78438',
+    'hash' => 'SKU #TZV-78438',
+    'number label' => 'Nr SKU: TZV-78438',
+    'pasted whitespace' => "\u{00A0}SKU:\t TZV-78438 \n",
+]);
+
+test('the search keeps a phrase that only starts with the letters sku', function () {
+    $currency = Currency::factory()->default()->create();
+    $product = productForSale($currency, ['name' => 'Skull mug']);
+
+    $response = $this->get(route('search', ['q' => 'Skull']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('search', 'Skull')
+        ->where('products.data.0.id', $product->id)
+    );
+});
