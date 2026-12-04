@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Search } from '@lucide/vue';
+import type { SortingState } from '@tanstack/vue-table';
 import { useDebounceFn } from '@vueuse/core';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import OrderDeleteDialog from '@/components/admin/OrderDeleteDialog.vue';
 import OrderDetailsDialog from '@/components/admin/OrderDetailsDialog.vue';
 import DataTable from '@/components/DataTable.vue';
@@ -16,28 +17,45 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { sortingParams, toSortingState } from '@/lib/sorting';
+import type { ListSorting } from '@/lib/sorting';
 import { index } from '@/routes/admin/orders';
 import type { OrderListItem, OrderStatusOption, Paginated } from '@/types';
 import { createColumns } from './columns';
 
 type Props = {
     orders: Paginated<OrderListItem>;
-    filters: { search: string };
+    filters: ListSorting & { search: string };
     statuses: OrderStatusOption[];
 };
 
 const props = defineProps<Props>();
 
 const search = ref(props.filters.search);
+const sorting = computed(() => toSortingState(props.filters));
 
-const runSearch = useDebounceFn((value: string) => {
-    router.get(index.url(), value.trim() ? { search: value.trim() } : {}, {
-        only: ['orders', 'filters'],
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
-}, 300);
+const visit = (searchValue: string, sortingValue: SortingState) => {
+    router.get(
+        index.url(),
+        {
+            ...(searchValue.trim() ? { search: searchValue.trim() } : {}),
+            ...sortingParams(sortingValue),
+        },
+        {
+            only: ['orders', 'filters'],
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        },
+    );
+};
+
+const runSearch = useDebounceFn(
+    (value: string) => visit(value, sorting.value),
+    300,
+);
+
+const updateSorting = (value: SortingState) => visit(search.value, value);
 
 const updateSearch = (value: string | number) => {
     search.value = String(value);
@@ -96,7 +114,9 @@ const columns = createColumns({
                 <DataTable
                     :columns="columns"
                     :data="orders.data"
+                    :sorting="sorting"
                     :on-row-click="openDetailsDialog"
+                    @update:sorting="updateSorting"
                     :empty-message="
                         filters.search
                             ? 'No orders match your search.'

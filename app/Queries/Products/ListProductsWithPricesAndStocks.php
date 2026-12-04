@@ -2,6 +2,7 @@
 
 namespace App\Queries\Products;
 
+use App\Data\SortData;
 use App\Queries\ProductPrices\ListCurrentProductPrices;
 use App\Queries\ProductStocks\ListProductStocks;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -22,9 +23,9 @@ class ListProductsWithPricesAndStocks
      *
      * @return LengthAwarePaginator<int, array{id: int, defaultCategoryId: int|null, name: string, sku: string, slug: string, shortDescription: string|null, description: string|null, images: list<array{path: string, url: string}>, isPromotion: bool, isFeatured: bool, currentPrices: list<array{currencyId: int, taxId: int|null, taxRate: int, net: int, gross: int, createdAt: string|null}>, stocks: list<array{placeId: int, quantity: int}>}>
      */
-    public function handle(?string $search = null, int $perPage = 15): LengthAwarePaginator
+    public function handle(?string $search = null, SortData $sort = new SortData, int $perPage = 15): LengthAwarePaginator
     {
-        $products = $this->listProducts->handle($search, $perPage);
+        $products = $this->listProducts->handle($search, $sort, $perPage);
 
         /** @var list<int> $productIds */
         $productIds = array_column($products->items(), 'id');

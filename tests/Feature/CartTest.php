@@ -47,6 +47,24 @@ test('the carts index page lists carts with their product count and total at cur
     );
 });
 
+test('carts can be sorted by their product count', function () {
+    $user = User::factory()->create();
+    $fewerProducts = CartItem::factory()->create()->cart;
+    $moreProducts = Cart::factory()->create();
+    CartItem::factory(2)->for($moreProducts)->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.carts.index', ['sort' => 'products', 'direction' => 'desc']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('carts.data.0.id', $moreProducts->id)
+        ->where('carts.data.1.id', $fewerProducts->id)
+        ->where('filters.sort', 'products')
+        ->where('filters.direction', 'desc')
+    );
+});
+
 test('guests cannot access carts', function () {
     $response = $this->get(route('admin.carts.index'));
 

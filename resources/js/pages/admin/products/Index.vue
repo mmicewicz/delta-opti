@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Plus, Search } from '@lucide/vue';
+import type { SortingState } from '@tanstack/vue-table';
 import { useDebounceFn, useLocalStorage } from '@vueuse/core';
 import { computed, ref } from 'vue';
 import ProductDeleteDialog from '@/components/admin/ProductDeleteDialog.vue';
@@ -18,6 +19,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { sortingParams, toSortingState } from '@/lib/sorting';
+import type { ListSorting } from '@/lib/sorting';
 import { index } from '@/routes/admin/products';
 import { useMoney } from '@/composables/useMoney';
 import type {
@@ -33,7 +36,7 @@ import { createColumns } from './columns';
 
 type Props = {
     products: Paginated<Product>;
-    filters: { search: string };
+    filters: ListSorting & { search: string };
     places: Place[];
     taxes: Tax[];
     currencies: PriceCurrency[];
@@ -65,14 +68,30 @@ const deleteDialogOpen = ref(false);
 const productEditing = ref<Product | null>(null);
 const productDeleting = ref<Product | null>(null);
 
-const runSearch = useDebounceFn((value: string) => {
-    router.get(index.url(), value.trim() ? { search: value.trim() } : {}, {
-        only: ['products', 'filters'],
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
-}, 300);
+const sorting = computed(() => toSortingState(props.filters));
+
+const visit = (searchValue: string, sortingValue: SortingState) => {
+    router.get(
+        index.url(),
+        {
+            ...(searchValue.trim() ? { search: searchValue.trim() } : {}),
+            ...sortingParams(sortingValue),
+        },
+        {
+            only: ['products', 'filters'],
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        },
+    );
+};
+
+const runSearch = useDebounceFn(
+    (value: string) => visit(value, sorting.value),
+    300,
+);
+
+const updateSorting = (value: SortingState) => visit(search.value, value);
 
 const updateSearch = (value: string | number) => {
     search.value = String(value);
@@ -181,7 +200,9 @@ const columns = computed(() =>
                 <DataTable
                     :columns="columns"
                     :data="products.data"
+                    :sorting="sorting"
                     :on-row-click="openEditDialog"
+                    @update:sorting="updateSorting"
                     :empty-message="
                         filters.search
                             ? 'No products match your search.'

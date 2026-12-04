@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Orders\DeleteOrder;
 use App\Actions\Orders\UpdateOrderStatus;
+use App\Data\SortData;
 use App\Enums\OrderStatus;
 use App\Http\Requests\Orders\UpdateOrderStatusRequest;
 use App\Models\Order;
@@ -23,10 +24,11 @@ class OrderController extends Controller
     public function index(Request $request, ListOrders $listOrders): Response
     {
         $search = $request->string('search')->trim()->toString();
+        $sort = SortData::fromRequest($request);
 
         return Inertia::render('admin/orders/Index', [
-            'orders' => $listOrders->handle($search !== '' ? $search : null),
-            'filters' => ['search' => $search],
+            'orders' => $listOrders->handle($search !== '' ? $search : null, $sort),
+            'filters' => ['search' => $search, ...$sort->toFilters()],
             'statuses' => OrderStatus::options(),
         ]);
     }

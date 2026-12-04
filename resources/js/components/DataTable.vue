@@ -24,12 +24,22 @@ type Props = {
     emptyMessage?: string;
     /** Called when a row is clicked anywhere outside its own controls. */
     onRowClick?: (row: TData) => void;
+    /**
+     * The sorting of a listing sorted on the server. When given, the table
+     * does not sort the rows itself and reports a new sorting instead.
+     */
+    sorting?: SortingState;
 };
 
 const props = withDefaults(defineProps<Props>(), {
     emptyMessage: 'No results.',
     onRowClick: undefined,
+    sorting: undefined,
 });
+
+const emit = defineEmits<{
+    'update:sorting': [value: SortingState];
+}>();
 
 const INTERACTIVE_ELEMENTS =
     'a, button, input, select, textarea, label, [role="menuitem"]';
@@ -45,7 +55,8 @@ const handleRowClick = (event: MouseEvent, row: TData) => {
     props.onRowClick?.(row);
 };
 
-const sorting = ref<SortingState>([]);
+const localSorting = ref<SortingState>([]);
+const sortsOnServer = props.sorting !== undefined;
 
 const table = useVueTable({
     get data() {
@@ -56,14 +67,22 @@ const table = useVueTable({
     },
     state: {
         get sorting() {
-            return sorting.value;
+            return props.sorting ?? localSorting.value;
         },
     },
+    manualSorting: sortsOnServer,
     onSortingChange: (updaterOrValue) => {
-        sorting.value =
+        const current = props.sorting ?? localSorting.value;
+        const next =
             typeof updaterOrValue === 'function'
-                ? updaterOrValue(sorting.value)
+                ? updaterOrValue(current)
                 : updaterOrValue;
+
+        if (sortsOnServer) {
+            emit('update:sorting', next);
+        } else {
+            localSorting.value = next;
+        }
     },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),

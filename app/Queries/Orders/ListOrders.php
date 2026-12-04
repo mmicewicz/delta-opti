@@ -2,31 +2,44 @@
 
 namespace App\Queries\Orders;
 
+use App\Data\SortData;
+use App\Enums\OrderStatus;
 use App\Models\Order;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class ListOrders
 {
     /**
-     * Get a page of orders, newest first, optionally filtered by the order
-     * number or the buyer's name or email, shaped for the admin listing: only what the table
-     * shows. The full order is read by ShowOrder. The total is summed in the
-     * database from the copied item amounts, in the minor unit.
+     * Get a page of orders, optionally filtered by the order number or the
+     * buyer's name or email, shaped for the admin listing: only what the
+     * table shows. The full order is read by ShowOrder. The total is summed
+     * in the database from the copied item amounts, in the minor unit.
+     * Orders are sorted by the requested column, or newest first.
      *
      * @return LengthAwarePaginator<int, array{id: int, number: string, status: string, statusLabel: string, firstName: string, lastName: string, email: string, currencyCode: string, totalGross: int, createdAt: string|null}>
      */
-    public function handle(?string $search = null, int $perPage = 15): LengthAwarePaginator
+    public function handle(?string $search = null, SortData $sort = new SortData, int $perPage = 15): LengthAwarePaginator
     {
-        return Order::query()
+        $query = Order::query()
             ->withSum('items as total_gross', DB::raw('gross * quantity'))
-            ->when($search, fn ($query, string $search) => $query->whereAny(
+            ->when($search, fn (Builder $query, string $search) => $query->whereAny(
                 ['number', 'first_name', 'last_name', 'email'],
                 'like',
                 '%'.addcslashes($search, '\\%_').'%',
-            ))
-            ->latest()
-            ->orderByDesc('id')
+            ));
+
+        $sortBy = $this->sorts()[$sort->column ?? ''] ?? null;
+
+        if ($sortBy === null) {
+            $query->latest()->orderByDesc('id');
+        } else {
+            $sortBy($query, $sort->direction)->orderBy('id', $sort->direction);
+        }
+
+        return $query
             ->paginate($perPage)
             ->withQueryString()
             ->through(fn (Order $order): array => [
@@ -41,5 +54,28 @@ class ListOrders
                 'totalGross' => (int) $order->total_gross,
                 'createdAt' => $order->created_at?->toIso8601String(),
             ]);
+    }
+
+    /**
+     * Get the columns the listing can be sorted by, keyed as the table
+     * names them. Statuses sort in the order an order goes through them.
+     *
+     * @return array<string, Closure(Builder<Order>, string): Builder<Order>>
+     */
+    private function sorts(): array
+    {
+        $statusPositions = collect(OrderStatus::cases())
+            ->map(fn (OrderStatus $status, int $position): string => "when '{$status->value}' then {$position}")
+            ->implode(' ');
+
+        return [
+            'number' => fn (Builder $query, string $direction) => $query->orderBy('number', $direction),
+            'createdAt' => fn (Builder $query, string $direction) => $query->orderBy('created_at', $direction),
+            'customer' => fn (Builder $query, string $direction) => $query->orderBy('last_name', $direction)->orderBy('first_name', $direction),
+            'status' => fn (Builder $query, string $direction) => $query->orderByRaw(
+                "case status {$statusPositions} end ".($direction === 'desc' ? 'desc' : 'asc'),
+            ),
+            'total' => fn (Builder $query, string $direction) => $query->orderBy('total_gross', $direction),
+        ];
     }
 }
