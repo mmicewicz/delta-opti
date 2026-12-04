@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Products\CreateProduct;
 use App\Actions\Products\DeleteProduct;
 use App\Actions\Products\UpdateProduct;
-use App\Data\SortData;
+use App\Http\Requests\ListingRequest;
 use App\Http\Requests\Products\SaveProductRequest;
 use App\Models\Product;
 use App\Queries\Categories\ListCategories;
@@ -14,7 +14,6 @@ use App\Queries\Places\ListPlaces;
 use App\Queries\Products\ListProductsWithPricesAndStocks;
 use App\Queries\Taxes\ListTaxes;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,15 +23,15 @@ class ProductController extends Controller
      * Display a listing of the products.
      */
     public function index(
-        Request $request,
+        ListingRequest $request,
         ListProductsWithPricesAndStocks $listProducts,
         ListPlaces $listPlaces,
         ListTaxes $listTaxes,
         ListActiveCurrencies $listActiveCurrencies,
         ListCategories $listCategories,
     ): Response {
-        $search = $request->string('search')->trim()->toString();
-        $sort = SortData::fromRequest($request);
+        $search = $request->search();
+        $sort = $request->sorting();
 
         return Inertia::render('admin/products/Index', [
             'products' => $listProducts->handle($search !== '' ? $search : null, $sort),

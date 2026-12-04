@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Carts\DeleteCart;
-use App\Data\SortData;
+use App\Http\Requests\ListingRequest;
 use App\Models\Cart;
 use App\Queries\Carts\ListCarts;
 use App\Queries\Carts\ShowCart;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,9 +17,9 @@ class CartController extends Controller
     /**
      * Display a listing of the carts.
      */
-    public function index(Request $request, ListCarts $listCarts): Response
+    public function index(ListingRequest $request, ListCarts $listCarts): Response
     {
-        $sort = SortData::fromRequest($request);
+        $sort = $request->sorting();
 
         return Inertia::render('admin/carts/Index', [
             'carts' => $listCarts->handle($sort),

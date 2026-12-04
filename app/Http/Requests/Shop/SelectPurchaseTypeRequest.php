@@ -20,4 +20,12 @@ class SelectPurchaseTypeRequest extends FormRequest
             'type' => ['required', Rule::enum(PurchaseType::class)],
         ];
     }
+
+    /**
+     * The purchase type the buyer chose.
+     */
+    public function purchaseType(): PurchaseType
+    {
+        return $this->enum('type', PurchaseType::class) ?? PurchaseType::Private;
+    }
 }
