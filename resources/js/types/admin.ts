@@ -149,7 +149,7 @@ export type OrderListItem = {
     firstName: string;
     lastName: string;
     email: string;
-    currencyCode: string | null;
+    currencyCode: string;
     totalGross: number;
     createdAt: string | null;
 };
@@ -162,7 +162,6 @@ export type OrderItem = {
     productId: number | null;
     productName: string;
     productSku: string;
-    currencyCode: string;
     taxRate: number;
     net: number;
     gross: number;

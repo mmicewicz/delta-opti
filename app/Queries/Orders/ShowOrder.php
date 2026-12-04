@@ -4,6 +4,7 @@ namespace App\Queries\Orders;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use Illuminate\Support\Collection;
 
 class ShowOrder
 {
@@ -13,7 +14,7 @@ class ShowOrder
      * amounts, so they stay as they were when the order was placed.
      * Amounts are in the minor unit.
      *
-     * @return array{id: int, status: string, statusLabel: string, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string|null, totalNet: int, totalGross: int, items: list<array{id: int, productId: int|null, productName: string, productSku: string, currencyCode: string, taxRate: int, net: int, gross: int, quantity: int}>, createdAt: string|null}
+     * @return array{id: int, status: string, statusLabel: string, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int|null, productName: string, productSku: string, taxRate: int, net: int, gross: int, quantity: int}>, createdAt: string|null}
      */
     public function handle(Order $order): array
     {
@@ -40,7 +41,7 @@ class ShowOrder
             'billingCountry' => $order->billing_country,
             'paymentMethodName' => $order->payment_method_name,
             'carrierName' => $order->carrier_name,
-            'currencyCode' => $order->items->first()?->currency_code,
+            'currencyCode' => $order->currency_code,
             'totalNet' => (int) $order->items->sum(fn (OrderItem $item): int => $item->net * $item->quantity),
             'totalGross' => (int) $order->items->sum(fn (OrderItem $item): int => $item->gross * $item->quantity),
             'items' => $order->items
@@ -49,14 +50,11 @@ class ShowOrder
                     'productId' => $item->product_id,
                     'productName' => $item->product_name,
                     'productSku' => $item->product_sku,
-                    'currencyCode' => $item->currency_code,
                     'taxRate' => $item->tax_rate,
                     'net' => $item->net,
                     'gross' => $item->gross,
                     'quantity' => $item->quantity,
-                ])
-                ->values()
-                ->all(),
+                ]),
             'createdAt' => $order->created_at?->toIso8601String(),
         ];
     }

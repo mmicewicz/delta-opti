@@ -15,10 +15,13 @@ use Illuminate\Support\Carbon;
  * An order placed from a cart. Buyers do not log in, so their contact,
  * shipping and invoice data is stored on the order. The payment method and
  * carrier names are copied, so the order still reads correctly after
- * either is renamed or removed.
+ * either is renamed or removed. The order is placed in one currency,
+ * whose code is copied for the same reason.
  *
  * @property int $id
  * @property OrderStatus $status
+ * @property int|null $currency_id
+ * @property string $currency_code
  * @property string $first_name
  * @property string $last_name
  * @property string $email
@@ -43,6 +46,8 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'status',
+    'currency_id',
+    'currency_code',
     'first_name',
     'last_name',
     'email',
@@ -97,6 +102,16 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Get the currency the order was placed in, if it still exists.
+     *
+     * @return BelongsTo<Currency, $this>
+     */
+    public function currency(): BelongsTo
+    {
+        return $this->belongsTo(Currency::class);
     }
 
     /**

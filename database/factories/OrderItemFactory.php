@@ -13,9 +13,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class OrderItemFactory extends Factory
 {
     /**
-     * Define the model's default state: the product, its price and its
-     * currency are copied from the referenced price, as when the order is
-     * placed.
+     * Define the model's default state: the product and its price are
+     * copied from the referenced price, as when the order is placed. The
+     * default price is in the order's currency.
      *
      * @return array<string, mixed>
      */
@@ -23,10 +23,10 @@ class OrderItemFactory extends Factory
     {
         return [
             'order_id' => Order::factory(),
-            'product_price_id' => ProductPrice::factory(),
+            'product_price_id' => fn (array $attributes): int => ProductPrice::factory()->create([
+                'currency_id' => Order::query()->whereKey($attributes['order_id'])->value('currency_id'),
+            ])->id,
             'product_id' => fn (array $attributes): int => $this->price($attributes)->product_id,
-            'currency_id' => fn (array $attributes): int => $this->price($attributes)->currency_id,
-            'currency_code' => fn (array $attributes): string => $this->price($attributes)->currency->code,
             'product_name' => fn (array $attributes): string => $this->price($attributes)->product->name,
             'product_sku' => fn (array $attributes): string => $this->price($attributes)->product->sku,
             'tax_rate' => fn (array $attributes): int => $this->price($attributes)->tax_rate,
@@ -43,6 +43,6 @@ class OrderItemFactory extends Factory
      */
     private function price(array $attributes): ProductPrice
     {
-        return ProductPrice::query()->with(['product', 'currency'])->findOrFail($attributes['product_price_id']);
+        return ProductPrice::query()->with('product')->findOrFail($attributes['product_price_id']);
     }
 }

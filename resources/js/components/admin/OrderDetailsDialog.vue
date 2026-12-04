@@ -104,9 +104,7 @@ const changeStatus = (value: unknown) => {
 const statusVariant = (status: OrderStatus) => orderStatusVariants[status];
 
 const money = (amount: number): string =>
-    order.value?.currencyCode
-        ? formatMoney(amount, order.value.currencyCode)
-        : '—';
+    order.value ? formatMoney(amount, order.value.currencyCode) : '—';
 
 const shippingLines = computed(() =>
     order.value
@@ -280,20 +278,15 @@ const billingLines = computed(() =>
                                 {{ item.taxRate }}%
                             </TableCell>
                             <TableCell class="text-right tabular-nums">
-                                {{ formatMoney(item.net, item.currencyCode) }}
+                                {{ money(item.net) }}
                             </TableCell>
                             <TableCell class="text-right tabular-nums">
-                                {{ formatMoney(item.gross, item.currencyCode) }}
+                                {{ money(item.gross) }}
                             </TableCell>
                             <TableCell
                                 class="text-right font-medium tabular-nums"
                             >
-                                {{
-                                    formatMoney(
-                                        item.gross * item.quantity,
-                                        item.currencyCode,
-                                    )
-                                }}
+                                {{ money(item.gross * item.quantity) }}
                             </TableCell>
                         </TableRow>
                     </TableBody>

@@ -43,6 +43,8 @@ class OrderSeeder extends Seeder
                 ->status(fake()->randomElement(OrderStatus::cases()))
                 ->when(fake()->boolean(30), fn ($factory) => $factory->forCompany())
                 ->create([
+                    'currency_id' => $currency->id,
+                    'currency_code' => $currency->code,
                     'payment_method_id' => $paymentMethod->id,
                     'payment_method_name' => $paymentMethod->name,
                     'carrier_id' => $carrier->id,
