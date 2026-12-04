@@ -86,7 +86,7 @@ const columns = createColumns({
                     <Input
                         type="search"
                         class="pl-9"
-                        placeholder="Search by buyer name or email"
+                        placeholder="Search by order number, buyer name or email"
                         data-test="order-search-input"
                         :model-value="search"
                         @update:model-value="updateSearch"

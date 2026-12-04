@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Helpers\OrderNumber;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,9 +17,11 @@ use Illuminate\Support\Carbon;
  * shipping and invoice data is stored on the order. The payment method and
  * carrier names are copied, so the order still reads correctly after
  * either is renamed or removed. The order is placed in one currency,
- * whose code is copied for the same reason.
+ * whose code is copied for the same reason. Its number, such as
+ * ORD/2026/12/0007, repeats the number of the cart it was placed from.
  *
  * @property int $id
+ * @property string $number
  * @property OrderStatus $status
  * @property int|null $currency_id
  * @property string $currency_code
@@ -92,6 +95,17 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
         ];
+    }
+
+    /**
+     * Number an order created without a number of its own; an order placed
+     * from a cart is given the cart's number.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Order $order): void {
+            $order->number ??= OrderNumber::forOrder($order->created_at ?? now());
+        });
     }
 
     /**

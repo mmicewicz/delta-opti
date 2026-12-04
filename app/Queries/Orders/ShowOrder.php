@@ -14,7 +14,7 @@ class ShowOrder
      * amounts, so they stay as they were when the order was placed.
      * Amounts are in the minor unit.
      *
-     * @return array{id: int, status: string, statusLabel: string, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int|null, productName: string, productSku: string, taxRate: int, net: int, gross: int, quantity: int}>, createdAt: string|null}
+     * @return array{id: int, number: string, status: string, statusLabel: string, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int|null, productName: string, productSku: string, taxRate: int, net: int, gross: int, quantity: int}>, createdAt: string|null}
      */
     public function handle(Order $order): array
     {
@@ -22,6 +22,7 @@ class ShowOrder
 
         return [
             'id' => $order->id,
+            'number' => $order->number,
             'status' => $order->status->value,
             'statusLabel' => $order->status->label(),
             'firstName' => $order->first_name,

@@ -78,7 +78,9 @@ const money = (amount: number | null): string =>
             data-test="cart-details"
         >
             <DialogHeader>
-                <DialogTitle>Cart #{{ cart?.id ?? props.cartId }}</DialogTitle>
+                <DialogTitle
+                    >Cart {{ cart?.number ?? `#${props.cartId}` }}</DialogTitle
+                >
                 <DialogDescription>
                     Products at their current price; the order fixes the price.
                 </DialogDescription>
