@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CartItemController;
 use App\Http\Controllers\Shop\CategoryController;
+use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\CurrencyController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\ProductController;
@@ -17,7 +19,13 @@ Route::middleware(ShareShopData::class)->group(function () {
         ->name('products.show');
     Route::post('currency', CurrencyController::class)->name('currency.update');
     Route::post('purchase-type', PurchaseTypeController::class)->name('purchase-type.update');
+    Route::get('cart', [CartController::class, 'show'])->name('cart.show');
     Route::post('cart/items', [CartItemController::class, 'store'])->name('cart.items.store');
+    Route::patch('cart/items/{product}', [CartItemController::class, 'update'])->name('cart.items.update');
+    Route::delete('cart/items/{product}', [CartItemController::class, 'destroy'])->name('cart.items.destroy');
+    Route::get('checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('checkout/thank-you', [CheckoutController::class, 'thankYou'])->name('checkout.thank-you');
 });
 
 // The Teams multi-tenancy routing below is currently disabled in favour of
