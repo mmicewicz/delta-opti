@@ -47,7 +47,7 @@ const confirmDelete = () => {
                 <DialogTitle>Delete cart</DialogTitle>
                 <DialogDescription>
                     Are you sure you want to delete cart
-                    <strong>#{{ props.cart?.id }}</strong>? Its reserved
+                    <strong>{{ props.cart?.number }}</strong>? Its reserved
                     products will be released. This action cannot be undone.
                 </DialogDescription>
             </DialogHeader>

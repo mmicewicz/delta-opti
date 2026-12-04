@@ -34,10 +34,10 @@ test('guests cannot access orders', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('orders can be searched by buyer name or email', function (string $search) {
+test('orders can be searched by order number, buyer name or email', function (string $search) {
     $user = User::factory()->create();
-    $order = Order::factory()->create(['first_name' => 'Anna', 'last_name' => 'Kowalska', 'email' => 'anna@example.com']);
-    Order::factory()->create(['first_name' => 'Jan', 'last_name' => 'Nowak', 'email' => 'jan@example.com']);
+    $order = Order::factory()->create(['number' => 'ORD/2026/12/0007', 'first_name' => 'Anna', 'last_name' => 'Kowalska', 'email' => 'anna@example.com']);
+    Order::factory()->create(['number' => 'ORD/2026/12/0008', 'first_name' => 'Jan', 'last_name' => 'Nowak', 'email' => 'jan@example.com']);
 
     $response = $this
         ->actingAs($user)
@@ -48,6 +48,7 @@ test('orders can be searched by buyer name or email', function (string $search) 
         ->where('orders.data.0.id', $order->id)
     );
 })->with([
+    'by order number' => ['2026/12/0007'],
     'by last name' => ['Kowal'],
     'by email' => ['anna@'],
 ]);

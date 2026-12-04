@@ -25,10 +25,14 @@ export function createColumns({
 }: ColumnActions): ColumnDef<CartListItem>[] {
     return [
         {
-            accessorKey: 'id',
+            accessorKey: 'number',
             header: 'Cart',
             cell: ({ row }) =>
-                h('span', { class: 'font-medium' }, `#${row.original.id}`),
+                h(
+                    'span',
+                    { class: 'font-medium whitespace-nowrap' },
+                    row.original.number,
+                ),
         },
         {
             id: 'products',

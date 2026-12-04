@@ -137,7 +137,7 @@ const billingLines = computed(() =>
         >
             <DialogHeader>
                 <DialogTitle>
-                    Order #{{ order?.id ?? props.orderId }}
+                    Order {{ order?.number ?? `#${props.orderId}` }}
                 </DialogTitle>
                 <DialogDescription>
                     {{

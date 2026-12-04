@@ -144,6 +144,7 @@ export type OrderStatusOption = {
  */
 export type OrderListItem = {
     id: number;
+    number: string;
     status: OrderStatus;
     statusLabel: string;
     firstName: string;
@@ -193,6 +194,7 @@ export type Order = OrderListItem & {
  */
 export type CartListItem = {
     id: number;
+    number: string;
     currencyCode: string;
     productsCount: number;
     unitsCount: number;
@@ -217,6 +219,7 @@ export type CartItem = {
 
 export type Cart = {
     id: number;
+    number: string;
     currencyCode: string;
     totalNet: number;
     totalGross: number;

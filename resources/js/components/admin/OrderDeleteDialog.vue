@@ -48,7 +48,8 @@ const confirmDelete = () => {
                 <DialogDescription>
                     Are you sure you want to delete order
                     <strong
-                        >#{{ props.order?.id }} by {{ props.order?.firstName }}
+                        >{{ props.order?.number }} by
+                        {{ props.order?.firstName }}
                         {{ props.order?.lastName }}</strong
                     >? Its items will be removed with it. Stock is not changed.
                     This action cannot be undone.

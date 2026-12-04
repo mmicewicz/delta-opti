@@ -24,10 +24,14 @@ export function createColumns({
 }: ColumnActions): ColumnDef<OrderListItem>[] {
     return [
         {
-            accessorKey: 'id',
+            accessorKey: 'number',
             header: 'Order',
             cell: ({ row }) =>
-                h('span', { class: 'font-medium' }, `#${row.original.id}`),
+                h(
+                    'span',
+                    { class: 'font-medium whitespace-nowrap' },
+                    row.original.number,
+                ),
         },
         {
             accessorKey: 'createdAt',

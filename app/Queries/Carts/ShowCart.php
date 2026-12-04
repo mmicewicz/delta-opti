@@ -20,7 +20,7 @@ class ShowCart
      * A product without a price in that currency has null amounts and is
      * left out of the totals. Amounts are in the minor unit.
      *
-     * @return array{id: int, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int, productName: string, productSku: string, quantity: int, taxRate: int|null, net: int|null, gross: int|null}>, createdAt: string|null, updatedAt: string|null}
+     * @return array{id: int, number: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int, productName: string, productSku: string, quantity: int, taxRate: int|null, net: int|null, gross: int|null}>, createdAt: string|null, updatedAt: string|null}
      */
     public function handle(Cart $cart): array
     {
@@ -33,6 +33,7 @@ class ShowCart
 
         return [
             'id' => $cart->id,
+            'number' => $cart->number,
             'currencyCode' => $cart->currency->code,
             'totalNet' => $totals['net'],
             'totalGross' => $totals['gross'],
