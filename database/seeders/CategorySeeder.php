@@ -9,11 +9,12 @@ use Illuminate\Support\Str;
 class CategorySeeder extends Seeder
 {
     /**
-     * Seed five main categories, all active.
+     * Seed five main categories, all active. They match the demo products
+     * in database/data/products.json.
      */
     public function run(): void
     {
-        foreach (['Electronics', 'Computers', 'Home & Garden', 'Sports', 'Books'] as $name) {
+        foreach (['Clothing', 'Footwear', 'Bags & Wallets', 'Jewelry', 'Home & Living'] as $name) {
             Category::firstOrCreate(
                 ['slug' => Str::slug($name)],
                 [
