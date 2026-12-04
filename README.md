@@ -1,4 +1,4 @@
-# DeltaOpti – zamówienia z magazynu
+# DeltaOpti
 
 Instrukcja uruchomienia aplikacji lokalnie przez Laravel Sail.
 
