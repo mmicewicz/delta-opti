@@ -31,10 +31,10 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
-import { formatDateTime, orderStatusVariants } from '@/lib/orders';
+import { formatDateTime, orderStatusClasses } from '@/lib/orders';
 import { show } from '@/routes/admin/orders';
 import { update as updateStatus } from '@/routes/admin/orders/status';
-import type { Order, OrderStatus, OrderStatusOption } from '@/types';
+import type { Order, OrderStatusOption } from '@/types';
 
 type Props = {
     open: boolean;
@@ -101,8 +101,6 @@ const changeStatus = (value: unknown) => {
     );
 };
 
-const statusVariant = (status: OrderStatus) => orderStatusVariants[status];
-
 const money = (amount: number): string =>
     order.value ? formatMoney(amount, order.value.currencyCode) : '—';
 
@@ -142,7 +140,7 @@ const billingLines = computed(() =>
                 <DialogDescription>
                     {{
                         order
-                            ? `Placed ${formatDateTime(order.createdAt)}`
+                            ? `Placed ${formatDateTime(order.createdAt)} · ${order.paidAt ? `paid ${formatDateTime(order.paidAt)}` : 'not paid'}`
                             : 'Loading the order…'
                     }}
                 </DialogDescription>
@@ -180,13 +178,21 @@ const billingLines = computed(() =>
                                     v-for="status in statuses"
                                     :key="status.value"
                                     :value="status.value"
+                                    :disabled="
+                                        !order.settableStatuses.includes(
+                                            status.value,
+                                        )
+                                    "
                                 >
                                     {{ status.label }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
-                    <Badge :variant="statusVariant(order.status)" class="mb-2">
+                    <Badge
+                        variant="outline"
+                        :class="['mb-2', orderStatusClasses[order.status]]"
+                    >
                         {{ order.statusLabel }}
                     </Badge>
                     <Spinner
@@ -246,6 +252,18 @@ const billingLines = computed(() =>
                             {{ order.carrierName }}
                         </p>
                     </section>
+                    <section class="space-y-1">
+                        <h3 class="font-medium">Fulfilment</h3>
+                        <p class="text-muted-foreground">
+                            {{
+                                order.fulfilledAt
+                                    ? `Fulfilled ${formatDateTime(order.fulfilledAt)}`
+                                    : order.awaitsFulfilment
+                                      ? 'Waiting; the products are reserved'
+                                      : 'Not fulfilled'
+                            }}
+                        </p>
+                    </section>
                 </div>
 
                 <Table>
@@ -269,6 +287,21 @@ const billingLines = computed(() =>
                                     class="font-mono text-xs text-muted-foreground"
                                 >
                                     {{ item.productSku }}
+                                </div>
+                                <div
+                                    v-if="item.shipments.length"
+                                    class="text-xs text-muted-foreground"
+                                    data-test="order-item-shipments"
+                                >
+                                    Sent from
+                                    {{
+                                        item.shipments
+                                            .map(
+                                                (shipment) =>
+                                                    `${shipment.placeName} (${quantityFormatter.format(shipment.quantity)})`,
+                                            )
+                                            .join(', ')
+                                    }}
                                 </div>
                             </TableCell>
                             <TableCell class="text-right tabular-nums">

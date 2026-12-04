@@ -24,4 +24,25 @@ class CartFactory extends Factory
             'currency_id' => Currency::factory(),
         ];
     }
+
+    /**
+     * Indicate that the cart was paid, so an order was made from it.
+     */
+    public function paid(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'paid_at' => now(),
+        ]);
+    }
+
+    /**
+     * Indicate that the cart was created before the reservation time,
+     * so it no longer reserves its products.
+     */
+    public function expired(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'created_at' => now()->subMinutes(config()->integer('shop.cart_reservation_minutes') + 1),
+        ]);
+    }
 }

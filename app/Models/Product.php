@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use LogicException;
 
 /**
  * @property int $id
@@ -86,6 +87,46 @@ class Product extends Model
     public function stocks(): HasMany
     {
         return $this->hasMany(ProductStock::class);
+    }
+
+    /**
+     * Take units out of the product's stock in a place, when they are sent
+     * to a buyer. The decrease only happens while the place still holds
+     * that many units, so stock never goes below zero, even when two
+     * fulfilments race.
+     *
+     * @throws LogicException when the place holds fewer units.
+     */
+    public function takeFromStock(int $placeId, int $quantity): void
+    {
+        $taken = $this->stocks()
+            ->where('place_id', $placeId)
+            ->where('quantity', '>=', $quantity)
+            ->decrement('quantity', $quantity);
+
+        if ($taken === 0) {
+            throw new LogicException("Place {$placeId} holds fewer than {$quantity} units of product {$this->id}.");
+        }
+    }
+
+    /**
+     * Lock the given products until the end of the transaction, so stock
+     * reservations for them are checked and written one at a time. Two
+     * buyers taking the last unit at the same moment then queue up instead
+     * of both getting it. The products are locked in id order, so two
+     * transactions locking several products cannot deadlock. Call it first
+     * in the transaction, before any other read: in MySQL the transaction
+     * then sees what the one it waited for has written.
+     *
+     * @param  array<int, int>  $productIds
+     */
+    public static function lockForStockChange(array $productIds): void
+    {
+        self::query()
+            ->whereKey($productIds)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->pluck('id');
     }
 
     /**

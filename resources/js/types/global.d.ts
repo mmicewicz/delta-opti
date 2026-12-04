@@ -25,6 +25,7 @@ declare module '@inertiajs/core' {
             currentTeam: Team | null;
             teams: Team[];
             defaultCurrency: DefaultCurrency | null;
+            ordersAwaitingFulfilment: number;
             [key: string]: unknown;
         };
     }

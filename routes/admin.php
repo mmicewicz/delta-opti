@@ -58,6 +58,8 @@ Route::prefix('admin')
 
             Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+            Route::get('orders/{order}/fulfilment', [OrderController::class, 'fulfilment'])->name('orders.fulfilment.show');
+            Route::post('orders/{order}/fulfilment', [OrderController::class, 'fulfil'])->name('orders.fulfilment.store');
             Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status.update');
             Route::delete('orders/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
 

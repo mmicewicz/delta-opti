@@ -76,6 +76,7 @@ test('orders can be sorted by a column in either direction', function (string $c
     'by date' => ['createdAt', ['created_at' => '2026-12-01 10:00'], ['created_at' => '2026-12-02 10:00']],
     'by customer last name' => ['customer', ['last_name' => 'Adamska'], ['last_name' => 'Zielińska']],
     'by status in the order it is reached' => ['status', ['status' => OrderStatus::Paid], ['status' => OrderStatus::Cancelled]],
+    'by paid date' => ['paidAt', ['paid_at' => '2026-12-01 10:00'], ['paid_at' => '2026-12-02 10:00']],
 ]);
 
 test('orders can be sorted by their total', function () {
@@ -149,7 +150,7 @@ test('guests cannot read order details', function () {
 
 test('the status of an order can be changed by hand', function () {
     $user = User::factory()->create();
-    $order = Order::factory()->create();
+    $order = Order::factory()->fulfilled()->create();
 
     $response = $this
         ->actingAs($user)
@@ -157,6 +158,30 @@ test('the status of an order can be changed by hand', function () {
 
     $response->assertRedirect();
     expect($order->refresh()->status)->toBe(OrderStatus::Delivered);
+});
+
+test('an order waiting for fulfilment cannot be marked fulfilled or delivered by hand', function (OrderStatus $status) {
+    $user = User::factory()->create();
+    $order = Order::factory()->status(OrderStatus::Paid)->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.orders.status.update', $order), ['status' => $status->value]);
+
+    $response->assertSessionHasErrors('status');
+    expect($order->refresh()->status)->toBe(OrderStatus::Paid);
+})->with([OrderStatus::Fulfilled, OrderStatus::Delivered]);
+
+test('a fulfilled order cannot go back to waiting by hand', function () {
+    $user = User::factory()->create();
+    $order = Order::factory()->fulfilled()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.orders.status.update', $order), ['status' => OrderStatus::Paid->value]);
+
+    $response->assertSessionHasErrors('status');
+    expect($order->refresh()->status)->toBe(OrderStatus::Fulfilled);
 });
 
 test('the status of an order must be one of the available statuses', function () {
@@ -182,4 +207,35 @@ test('orders can be deleted with their items', function () {
     $response->assertRedirect();
     $this->assertDatabaseMissing('orders', ['id' => $item->order_id]);
     $this->assertDatabaseMissing('order_items', ['id' => $item->id]);
+});
+
+test('the orders listing shows when an order was paid and how many units it holds, and can be sorted by the units', function () {
+    $user = User::factory()->create();
+    $fewer = OrderItem::factory()->for(Order::factory()->create(['paid_at' => '2026-12-01 10:00']))->create(['quantity' => 2]);
+    $more = OrderItem::factory()->create(['quantity' => 5]);
+    OrderItem::factory()->for($more->order)->create(['quantity' => 1]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.orders.index', ['sort' => 'units', 'direction' => 'desc']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('orders.data.0.id', $more->order_id)
+        ->where('orders.data.0.unitsCount', 6)
+        ->where('orders.data.1.id', $fewer->order_id)
+        ->where('orders.data.1.paidAt', fn (string $paidAt): bool => str_starts_with($paidAt, '2026-12-01T10:00'))
+    );
+});
+
+test('the panel shares how many orders wait for fulfilment', function () {
+    $user = User::factory()->create();
+    Order::factory(2)->status(OrderStatus::Paid)->create();
+    Order::factory()->fulfilled()->create();
+    Order::factory()->status(OrderStatus::Cancelled)->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.orders.index'));
+
+    $response->assertInertia(fn (Assert $page) => $page->where('ordersAwaitingFulfilment', 2));
 });

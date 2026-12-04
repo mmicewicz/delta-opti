@@ -11,7 +11,9 @@ use Illuminate\Support\Carbon;
 
 /**
  * A product reserved in a cart. The price is not copied: until the order
- * is placed, the current price of the product applies.
+ * is placed, the current price of the product applies. Every change of an
+ * item touches its cart, which keeps the time of the last change; the
+ * reservation itself is counted from the cart's creation and is not renewed.
  *
  * @property int $id
  * @property int $cart_id
@@ -25,6 +27,13 @@ class CartItem extends Model
 {
     /** @use HasFactory<CartItemFactory> */
     use HasFactory;
+
+    /**
+     * The relationships touched when the item changes.
+     *
+     * @var list<string>
+     */
+    protected $touches = ['cart'];
 
     /**
      * Get the attributes that should be cast.

@@ -1,6 +1,7 @@
 import type { ColumnDef } from '@tanstack/vue-table';
 import { MoreHorizontal } from '@lucide/vue';
 import { h } from 'vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -9,7 +10,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
-import { formatDateTime } from '@/lib/orders';
+import { cartStatuses, formatDateTime } from '@/lib/orders';
 import { sortableHeader } from '@/lib/sorting';
 import type { CartListItem } from '@/types';
 
@@ -42,12 +43,41 @@ export function createColumns({
             cell: ({ row }) =>
                 h(
                     'div',
-                    {
-                        class: 'text-right tabular-nums',
-                        title: `${quantityFormatter.format(row.original.unitsCount)} units`,
-                    },
+                    { class: 'text-right tabular-nums' },
                     quantityFormatter.format(row.original.productsCount),
                 ),
+        },
+        {
+            id: 'units',
+            accessorKey: 'unitsCount',
+            header: sortableHeader('Units', { alignRight: true }),
+            cell: ({ row }) =>
+                h(
+                    'div',
+                    { class: 'text-right tabular-nums' },
+                    quantityFormatter.format(row.original.unitsCount),
+                ),
+        },
+        {
+            accessorKey: 'status',
+            header: 'Status',
+            cell: ({ row }) => {
+                const { status, paidAt } = row.original;
+
+                return h(
+                    Badge,
+                    {
+                        variant: 'outline',
+                        class: cartStatuses[status].classes,
+                        title:
+                            status === 'paid'
+                                ? `Paid ${formatDateTime(paidAt)}`
+                                : undefined,
+                        'data-test': 'cart-status',
+                    },
+                    () => cartStatuses[status].label,
+                );
+            },
         },
         {
             accessorKey: 'updatedAt',
@@ -61,7 +91,8 @@ export function createColumns({
         },
         {
             id: 'total',
-            header: () => h('div', { class: 'text-right' }, 'Total'),
+            accessorKey: 'totalGross',
+            header: sortableHeader('Total', { alignRight: true }),
             cell: ({ row }) =>
                 h(
                     'div',

@@ -20,11 +20,13 @@ Route::middleware(ShareShopData::class)->group(function () {
     Route::post('currency', CurrencyController::class)->name('currency.update');
     Route::post('purchase-type', PurchaseTypeController::class)->name('purchase-type.update');
     Route::get('cart', [CartController::class, 'show'])->name('cart.show');
-    Route::post('cart/items', [CartItemController::class, 'store'])->name('cart.items.store');
-    Route::patch('cart/items/{product}', [CartItemController::class, 'update'])->name('cart.items.update');
+    Route::middleware('throttle:cart')->group(function () {
+        Route::post('cart/items', [CartItemController::class, 'store'])->name('cart.items.store');
+        Route::patch('cart/items/{product}', [CartItemController::class, 'update'])->name('cart.items.update');
+        Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    });
     Route::delete('cart/items/{product}', [CartItemController::class, 'destroy'])->name('cart.items.destroy');
     Route::get('checkout', [CheckoutController::class, 'create'])->name('checkout.create');
-    Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('checkout/thank-you', [CheckoutController::class, 'thankYou'])->name('checkout.thank-you');
 });
 

@@ -6,6 +6,7 @@ import { useDebounceFn } from '@vueuse/core';
 import { computed, ref } from 'vue';
 import OrderDeleteDialog from '@/components/admin/OrderDeleteDialog.vue';
 import OrderDetailsDialog from '@/components/admin/OrderDetailsDialog.vue';
+import OrderFulfilmentDialog from '@/components/admin/OrderFulfilmentDialog.vue';
 import DataTable from '@/components/DataTable.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
@@ -64,12 +65,19 @@ const updateSearch = (value: string | number) => {
 
 const detailsDialogOpen = ref(false);
 const deleteDialogOpen = ref(false);
+const fulfilmentDialogOpen = ref(false);
+const orderFulfillingId = ref<number | null>(null);
 const orderShownId = ref<number | null>(null);
 const orderDeleting = ref<OrderListItem | null>(null);
 
 const openDetailsDialog = (order: OrderListItem) => {
     orderShownId.value = order.id;
     detailsDialogOpen.value = true;
+};
+
+const openFulfilmentDialog = (order: OrderListItem) => {
+    orderFulfillingId.value = order.id;
+    fulfilmentDialogOpen.value = true;
 };
 
 const openDeleteDialog = (order: OrderListItem) => {
@@ -79,6 +87,7 @@ const openDeleteDialog = (order: OrderListItem) => {
 
 const columns = createColumns({
     onShow: openDetailsDialog,
+    onFulfil: openFulfilmentDialog,
     onDelete: openDeleteDialog,
 });
 </script>
@@ -163,6 +172,11 @@ const columns = createColumns({
         v-model:open="detailsDialogOpen"
         :order-id="orderShownId"
         :statuses="statuses"
+    />
+
+    <OrderFulfilmentDialog
+        v-model:open="fulfilmentDialogOpen"
+        :order-id="orderFulfillingId"
     />
 
     <OrderDeleteDialog v-model:open="deleteDialogOpen" :order="orderDeleting" />

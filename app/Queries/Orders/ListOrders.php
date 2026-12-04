@@ -15,16 +15,18 @@ class ListOrders
     /**
      * Get a page of orders, optionally filtered by the order number or the
      * buyer's name or email, shaped for the admin listing: only what the
-     * table shows. The full order is read by ShowOrder. The total is summed
-     * in the database from the copied item amounts, in the minor unit.
+     * table shows. The full order is read by ShowOrder. The total and the
+     * units are summed in the database from the copied items; the total is
+     * in the minor unit.
      * Orders are sorted by the requested column, or newest first.
      *
-     * @return LengthAwarePaginator<int, array{id: int, number: string, status: string, statusLabel: string, firstName: string, lastName: string, email: string, currencyCode: string, totalGross: int, createdAt: string|null}>
+     * @return LengthAwarePaginator<int, array{id: int, number: string, status: string, statusLabel: string, firstName: string, lastName: string, email: string, currencyCode: string, unitsCount: int, totalGross: int, awaitsFulfilment: bool, paidAt: string|null, createdAt: string|null}>
      */
     public function handle(?string $search = null, SortData $sort = new SortData, int $perPage = 15): LengthAwarePaginator
     {
         $query = Order::query()
             ->withSum('items as total_gross', DB::raw('gross * quantity'))
+            ->withSum('items as units_count', 'quantity')
             ->when($search, fn (Builder $query, string $search) => $query->whereAny(
                 ['number', 'first_name', 'last_name', 'email'],
                 'like',
@@ -51,7 +53,10 @@ class ListOrders
                 'lastName' => $order->last_name,
                 'email' => $order->email,
                 'currencyCode' => $order->currency_code,
+                'unitsCount' => (int) $order->getAttribute('units_count'),
                 'totalGross' => (int) $order->getAttribute('total_gross'),
+                'awaitsFulfilment' => $order->awaitsFulfilment(),
+                'paidAt' => $order->paid_at?->toIso8601String(),
                 'createdAt' => $order->created_at?->toIso8601String(),
             ]);
     }
@@ -73,6 +78,8 @@ class ListOrders
         return [
             'number' => fn (Builder $query, SortData $sort) => $query->orderBy('number', $sort->direction),
             'createdAt' => fn (Builder $query, SortData $sort) => $query->orderBy('created_at', $sort->direction),
+            'paidAt' => fn (Builder $query, SortData $sort) => $query->orderBy('paid_at', $sort->direction),
+            'units' => fn (Builder $query, SortData $sort) => $query->orderBy('units_count', $sort->direction),
             'customer' => fn (Builder $query, SortData $sort) => $query->orderBy('last_name', $sort->direction)->orderBy('first_name', $sort->direction),
             'status' => fn (Builder $query, SortData $sort) => $query->orderByRaw(
                 'case status '.$statusPositions.' end '.($sort->direction === 'desc' ? 'desc' : 'asc'),

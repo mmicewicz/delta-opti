@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
     Coins,
@@ -43,6 +43,7 @@ import { index as productsIndex } from '@/routes/admin/products';
 import { index as taxesIndex } from '@/routes/admin/taxes';
 import type { NavItem } from '@/types';
 
+const page = usePage();
 const dashboardUrl = computed(() => dashboard().url);
 
 const mainNavItems = computed<NavItem[]>(() => [
@@ -55,6 +56,7 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Orders',
         href: ordersIndex().url,
         icon: ReceiptText,
+        badge: page.props.ordersAwaitingFulfilment,
     },
     {
         title: 'Carts',

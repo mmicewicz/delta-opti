@@ -1,7 +1,12 @@
 <?php
 
+use App\Enums\OrderStatus;
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Currency;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Place;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -73,6 +78,29 @@ test('products can be sorted by the name of their default category', function ()
     );
 });
 
+test('products can be sorted by their current price in the default currency and by their stock', function (string $column) {
+    $user = User::factory()->create();
+    $currency = Currency::factory()->default()->create();
+    $cheaper = Product::factory()->create(['name' => 'Alpha']);
+    $dearer = Product::factory()->create(['name' => 'Zeta']);
+    ProductPrice::factory()->create(['product_id' => $cheaper->id, 'currency_id' => $currency->id, 'net' => 5000, 'gross' => 6150]);
+    ProductPrice::factory()->create(['product_id' => $cheaper->id, 'currency_id' => $currency->id, 'net' => 1000, 'gross' => 1230]);
+    ProductPrice::factory()->create(['product_id' => $dearer->id, 'currency_id' => $currency->id, 'net' => 2000, 'gross' => 2460]);
+    ProductPrice::factory()->create(['product_id' => $dearer->id, 'currency_id' => Currency::factory(), 'net' => 1, 'gross' => 1]);
+    ProductStock::factory()->create(['product_id' => $cheaper->id, 'quantity' => 2]);
+    ProductStock::factory()->create(['product_id' => $dearer->id, 'quantity' => 1]);
+    ProductStock::factory()->create(['product_id' => $dearer->id, 'quantity' => 4]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.products.index', ['sort' => $column, 'direction' => 'desc']));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('products.data.0.id', $dearer->id)
+        ->where('products.data.1.id', $cheaper->id)
+    );
+})->with(['netPrice', 'grossPrice', 'stock']);
+
 test('the products listing gets the current price in each currency, the stock in each place and the default currency', function () {
     $user = User::factory()->create();
     $currency = Currency::factory()->default()->create(['code' => 'PLN']);
@@ -97,6 +125,23 @@ test('the products listing gets the current price in each currency, the stock in
         ->has('products.data.0.stocks', 1)
         ->where('products.data.0.stocks.0.placeId', $stock->place_id)
         ->where('products.data.0.stocks.0.quantity', 7)
+    );
+});
+
+test('the products listing counts the units reserved in carts and in orders waiting for fulfilment', function () {
+    $user = User::factory()->create();
+    $product = Product::factory()->create();
+    CartItem::factory()->create(['product_id' => $product->id, 'quantity' => 2]);
+    CartItem::factory()->for(Cart::factory()->expired())->create(['product_id' => $product->id, 'quantity' => 5]);
+    OrderItem::factory()->for(Order::factory()->status(OrderStatus::Paid))->create(['product_id' => $product->id, 'quantity' => 3]);
+    OrderItem::factory()->for(Order::factory()->fulfilled())->create(['product_id' => $product->id, 'quantity' => 5]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.products.index', ['search' => $product->sku]));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('products.data.0.reserved', ['inCarts' => 2, 'inOrders' => 3])
     );
 });
 

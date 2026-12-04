@@ -66,7 +66,7 @@ const columns = createColumns({
     <div class="flex flex-col space-y-6 p-4">
         <Heading
             title="Carts"
-            description="Products reserved by buyers who have not placed the order yet"
+            description="Products reserved by buyers. A paid cart became an order; an unpaid one reserves its products until it expires."
         />
 
         <Card>

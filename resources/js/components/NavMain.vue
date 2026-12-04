@@ -4,6 +4,7 @@ import {
     SidebarGroup,
     SidebarGroupLabel,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -32,6 +33,14 @@ const { isCurrentUrl } = useCurrentUrl();
                         <span>{{ item.title }}</span>
                     </Link>
                 </SidebarMenuButton>
+                <SidebarMenuBadge
+                    v-if="item.badge"
+                    class="top-1/2! right-2 h-4.5 min-w-4.5 -translate-y-1/2 rounded-full bg-red-600 px-1 text-[10px] leading-none font-semibold text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white"
+                    :aria-label="`${item.badge} waiting`"
+                    data-test="nav-badge"
+                >
+                    {{ Math.min(item.badge, 99) }}
+                </SidebarMenuBadge>
             </SidebarMenuItem>
         </SidebarMenu>
     </SidebarGroup>

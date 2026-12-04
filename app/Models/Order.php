@@ -6,6 +6,8 @@ use App\Enums\OrderStatus;
 use App\Helpers\OrderNumber;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,12 +15,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * An order placed from a cart. Buyers do not log in, so their contact,
+ * An order placed from a paid cart. Buyers do not log in, so their contact,
  * shipping and invoice data is stored on the order. The payment method and
  * carrier names are copied, so the order still reads correctly after
  * either is renamed or removed. The order is placed in one currency,
  * whose code is copied for the same reason. Its number, such as
  * ORD/2026/12/0007, repeats the number of the cart it was placed from.
+ * Until a worker fulfils it, choosing the places its products are sent
+ * from, the order reserves them; the stock goes down with the fulfilment.
  *
  * @property int $id
  * @property string $number
@@ -44,6 +48,8 @@ use Illuminate\Support\Carbon;
  * @property string $payment_method_name
  * @property int|null $carrier_id
  * @property string $carrier_name
+ * @property Carbon|null $paid_at
+ * @property Carbon|null $fulfilled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -70,6 +76,8 @@ use Illuminate\Support\Carbon;
     'payment_method_name',
     'carrier_id',
     'carrier_name',
+    'paid_at',
+    'fulfilled_at',
 ])]
 class Order extends Model
 {
@@ -94,6 +102,8 @@ class Order extends Model
     {
         return [
             'status' => OrderStatus::class,
+            'paid_at' => 'datetime',
+            'fulfilled_at' => 'datetime',
         ];
     }
 
@@ -116,6 +126,27 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Determine whether the order waits for a worker to send its products,
+     * so it still reserves them.
+     */
+    public function awaitsFulfilment(): bool
+    {
+        return $this->fulfilled_at === null && in_array($this->status, OrderStatus::awaitingFulfilment(), true);
+    }
+
+    /**
+     * Limit the query to the orders that wait for a worker to send their
+     * products, so they still reserve them.
+     *
+     * @param  Builder<Order>  $query
+     */
+    #[Scope]
+    protected function awaitingFulfilment(Builder $query): void
+    {
+        $query->whereNull('fulfilled_at')->whereIn('status', OrderStatus::awaitingFulfilment());
     }
 
     /**
