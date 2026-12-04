@@ -5,9 +5,12 @@ import type { ShopProduct } from '@/types';
 
 type Props = {
     products: ShopProduct[];
+    emptyMessage?: string;
 };
 
-defineProps<Props>();
+withDefaults(defineProps<Props>(), {
+    emptyMessage: 'No products here yet.',
+});
 </script>
 
 <template>
@@ -26,6 +29,6 @@ defineProps<Props>();
         class="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-slate-300 px-6 py-16 text-center text-slate-500"
     >
         <PackageOpen class="size-10 text-slate-300" />
-        <p class="font-semibold">No products here yet.</p>
+        <p class="font-semibold">{{ emptyMessage }}</p>
     </div>
 </template>
