@@ -5,6 +5,7 @@ namespace App\Actions\Products;
 use App\Actions\ProductPrices\PushProductPrices;
 use App\Actions\ProductStocks\SaveProductStocks;
 use App\Data\ProductData;
+use App\Enums\CacheTag;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 
@@ -17,13 +18,14 @@ class CreateProduct
     ) {}
 
     /**
-     * Create a new product with its images, first prices and stock.
+     * Create a new product with its images, first prices and stock, and
+     * flush everything cached with products.
      */
     public function handle(ProductData $data): Product
     {
         $images = $this->storeProductImages->handle($data->newImages);
 
-        return DB::transaction(function () use ($data, $images): Product {
+        $product = DB::transaction(function () use ($data, $images): Product {
             $product = Product::create([
                 'default_category_id' => $data->defaultCategoryId,
                 'name' => $data->name,
@@ -42,5 +44,9 @@ class CreateProduct
 
             return $product;
         });
+
+        CacheTag::Products->flush();
+
+        return $product;
     }
 }

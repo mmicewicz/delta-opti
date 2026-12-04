@@ -5,6 +5,7 @@ namespace App\Actions\Products;
 use App\Actions\ProductPrices\PushProductPrices;
 use App\Actions\ProductStocks\SaveProductStocks;
 use App\Data\ProductData;
+use App\Enums\CacheTag;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -18,8 +19,8 @@ class UpdateProduct
     ) {}
 
     /**
-     * Update the given product, its images and stock, and push any changed
-     * prices.
+     * Update the given product, its images and stock, push any changed
+     * prices and flush everything cached with products.
      */
     public function handle(Product $product, ProductData $data): Product
     {
@@ -44,6 +45,8 @@ class UpdateProduct
             $this->pushProductPrices->handle($product, $data->prices);
             $this->saveProductStocks->handle($product, $data->stocks);
         });
+
+        CacheTag::Products->flush();
 
         Storage::disk(Product::IMAGES_DISK)->delete($removedImages);
 

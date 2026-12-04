@@ -2,6 +2,7 @@
 
 namespace App\Queries\Products;
 
+use App\Enums\CacheKey;
 use App\Helpers\ShopProduct;
 use App\Models\Product;
 use App\Queries\ProductPrices\ListShopProductPrices;
@@ -21,16 +22,17 @@ class SearchShopProducts
      */
     public function handle(string $search, int $perPage = 12): LengthAwarePaginator
     {
-        $products = ShopProduct::forSale(Product::query())
-            ->whereAny(['name', 'sku'], 'like', '%'.addcslashes($search, '\%_').'%')
-            ->latest('id')
-            ->paginate($perPage)
-            ->withQueryString();
+        return ShopProduct::cachedPage(CacheKey::SearchedProducts, [sha1($search)], $perPage, function () use ($search, $perPage): LengthAwarePaginator {
+            $products = ShopProduct::forSale(Product::query())
+                ->whereAny(['name', 'sku'], 'like', '%'.addcslashes($search, '\%_').'%')
+                ->latest('id')
+                ->paginate($perPage);
 
-        /** @var list<int> $productIds */
-        $productIds = array_map(fn (Product $product): int => $product->id, $products->items());
-        $shopPrices = $this->listShopProductPrices->handle($productIds);
+            /** @var list<int> $productIds */
+            $productIds = array_map(fn (Product $product): int => $product->id, $products->items());
+            $shopPrices = $this->listShopProductPrices->handle($productIds);
 
-        return $products->through(fn (Product $product): array => ShopProduct::card($product, $shopPrices));
+            return $products->through(fn (Product $product): array => ShopProduct::card($product, $shopPrices));
+        });
     }
 }

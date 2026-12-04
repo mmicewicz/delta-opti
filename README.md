@@ -1,4 +1,4 @@
-# DeltaOpti – zamówienia z magazynu
+# DeltaOpti
 
 Instrukcja uruchomienia aplikacji lokalnie przez Laravel Sail.
 
@@ -148,15 +148,35 @@ Cała poczta z aplikacji (`MAIL_MAILER=smtp`, `MAIL_HOST=mailpit`, `MAIL_PORT=10
 
 ### Cache i Redis
 
-Kontener **Redis** startuje razem z aplikacją (`REDIS_HOST=redis`, port 6379), ale na razie aplikacja z niego nie korzysta. Cache, sesje i kolejka działają na bazie danych:
+Cache działa na **Redisie** z kontenera `redis` (`REDIS_HOST=redis`, port 6379). Sesje i kolejka zostają w bazie danych:
 
 ```dotenv
-CACHE_STORE=database
+CACHE_STORE=redis
 SESSION_DRIVER=database
 QUEUE_CONNECTION=database
 ```
 
-Z cache korzystają teraz tylko kursy walut z API NBP, trzymane przez godzinę. Żeby przenieść cache do Redisa, wystarczy ustawić `CACHE_STORE=redis` i wyczyścić konfigurację: `sail artisan config:clear`.
+Redis jest potrzebny, bo cache korzysta z tagów, a sterownik `database` ich nie obsługuje. Po zmianie `CACHE_STORE` w istniejącym `.env` trzeba wyczyścić konfigurację: `sail artisan config:clear`.
+
+**Co jest w cache.** Wszystkie wpisy są zebrane w enumie `App\Enums\CacheKey`: klucz, czas życia i tagi.
+
+| Wpis | Czas życia | Tagi |
+|---|---|---|
+| kursy walut z API NBP | 1 h | – |
+| aktywne waluty, waluta domyślna | 24 h | `currencies` |
+| kategorie w menu sklepu | 24 h | `categories` |
+| przewoźnicy i metody płatności w checkoucie | 24 h | `carriers`, `payment-methods` |
+| listy produktów (strona główna, kategoria, wyszukiwarka) i dane karty produktu | 1 h | `products`, `categories`, `currencies`, `exchange-rates` |
+
+Nigdy nie trafiają do cache stany magazynowe, koszyk ani dane sesji kupującego (wybrana waluta, liczba sztuk w koszyku).
+
+**Unieważnianie.** Każdy wpis ma tagi wszystkich danych, z których powstał. Każda akcja zapisu w panelu czyści tag tego, co zmieniła (`App\Enums\CacheTag`):
+- zmiana produktu czyści wszystkie listy produktów i karty produktów,
+- zmiana kategorii czyści menu i wszystko z produktami,
+- zmiana waluty czyści listę walut i wszystkie ceny,
+- nowa tabela kursów NBP czyści ceny przeliczone po starych kursach.
+
+Czas życia jest tylko zabezpieczeniem na wypadek, gdyby jakaś zmiana ominęła akcje. Seeder po zakończeniu czyści cały cache sklepu. Ręcznie cache czyści `sail artisan cache:clear`.
 
 ## Codzienne polecenia
 

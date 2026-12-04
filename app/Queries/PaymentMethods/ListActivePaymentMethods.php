@@ -2,6 +2,7 @@
 
 namespace App\Queries\PaymentMethods;
 
+use App\Enums\CacheKey;
 use App\Models\PaymentMethod;
 use Illuminate\Support\Collection;
 
@@ -15,7 +16,7 @@ class ListActivePaymentMethods
      */
     public function handle(): Collection
     {
-        return PaymentMethod::query()
+        return collect(CacheKey::ActivePaymentMethods->remember(fn (): array => PaymentMethod::query()
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
@@ -23,6 +24,7 @@ class ListActivePaymentMethods
                 'id' => $paymentMethod->id,
                 'name' => $paymentMethod->name,
                 'logoUrl' => $paymentMethod->logo_url,
-            ]);
+            ])
+            ->all()));
     }
 }

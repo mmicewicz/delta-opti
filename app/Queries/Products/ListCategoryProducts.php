@@ -2,6 +2,7 @@
 
 namespace App\Queries\Products;
 
+use App\Enums\CacheKey;
 use App\Helpers\ShopProduct;
 use App\Models\Category;
 use App\Models\Product;
@@ -22,16 +23,17 @@ class ListCategoryProducts
      */
     public function handle(Category $category, int $perPage = 12): LengthAwarePaginator
     {
-        $products = ShopProduct::forSale(Product::query())
-            ->where('default_category_id', $category->id)
-            ->latest('id')
-            ->paginate($perPage)
-            ->withQueryString();
+        return ShopProduct::cachedPage(CacheKey::CategoryProducts, [$category->id], $perPage, function () use ($category, $perPage): LengthAwarePaginator {
+            $products = ShopProduct::forSale(Product::query())
+                ->where('default_category_id', $category->id)
+                ->latest('id')
+                ->paginate($perPage);
 
-        /** @var list<int> $productIds */
-        $productIds = array_map(fn (Product $product): int => $product->id, $products->items());
-        $shopPrices = $this->listShopProductPrices->handle($productIds);
+            /** @var list<int> $productIds */
+            $productIds = array_map(fn (Product $product): int => $product->id, $products->items());
+            $shopPrices = $this->listShopProductPrices->handle($productIds);
 
-        return $products->through(fn (Product $product): array => ShopProduct::card($product, $shopPrices));
+            return $products->through(fn (Product $product): array => ShopProduct::card($product, $shopPrices));
+        });
     }
 }

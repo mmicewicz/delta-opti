@@ -2,6 +2,7 @@
 
 namespace App\Queries\Currencies;
 
+use App\Enums\CacheKey;
 use App\Models\Currency;
 
 class FindDefaultCurrency
@@ -13,17 +14,19 @@ class FindDefaultCurrency
      */
     public function handle(): ?array
     {
-        $currency = Currency::query()->where('is_default', true)->first();
+        return CacheKey::DefaultCurrency->remember(function (): ?array {
+            $currency = Currency::query()->where('is_default', true)->first();
 
-        if ($currency === null) {
-            return null;
-        }
+            if ($currency === null) {
+                return null;
+            }
 
-        return [
-            'id' => $currency->id,
-            'code' => $currency->code,
-            'name' => $currency->name,
-            'symbol' => $currency->symbol,
-        ];
+            return [
+                'id' => $currency->id,
+                'code' => $currency->code,
+                'name' => $currency->name,
+                'symbol' => $currency->symbol,
+            ];
+        });
     }
 }

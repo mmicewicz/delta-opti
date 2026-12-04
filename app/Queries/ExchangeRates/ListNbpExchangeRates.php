@@ -2,28 +2,25 @@
 
 namespace App\Queries\ExchangeRates;
 
+use App\Enums\CacheKey;
+use App\Enums\CacheTag;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class ListNbpExchangeRates
 {
     /**
-     * The cache key the latest table is kept under.
-     */
-    public const string CACHE_KEY = 'exchange-rates.nbp.table-a';
-
-    /**
      * Get the average exchange rates from the latest NBP table A, as the
      * price in PLN of one unit of each currency (PLN itself is 1). The
      * table changes once per business day, so it is cached for an hour;
-     * a failed request is not cached, so the next call tries again.
+     * a failed request is not cached, so the next call tries again. A
+     * fresh table flushes the prices converted at the previous one.
      *
      * @return array{date: string, rates: array<string, float>}|null
      */
     public function handle(): ?array
     {
-        $cached = Cache::get(self::CACHE_KEY);
+        $cached = CacheKey::NbpExchangeRates->store()->get(CacheKey::NbpExchangeRates->key());
 
         if (is_array($cached)) {
             /** @var array{date: string, rates: array<string, float>} $cached */
@@ -56,7 +53,8 @@ class ListNbpExchangeRates
 
         $exchangeRates = ['date' => $table['effectiveDate'], 'rates' => $rates];
 
-        Cache::put(self::CACHE_KEY, $exchangeRates, now()->addHour());
+        CacheTag::ExchangeRates->flush();
+        CacheKey::NbpExchangeRates->store()->put(CacheKey::NbpExchangeRates->key(), $exchangeRates, CacheKey::NbpExchangeRates->ttl());
 
         return $exchangeRates;
     }
