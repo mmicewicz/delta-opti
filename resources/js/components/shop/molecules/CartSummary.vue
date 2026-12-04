@@ -6,9 +6,6 @@ import type { ShopCartItem } from '@/types';
 
 type Props = {
     items: ShopCartItem[];
-    /**
-     * List the products with their quantities above the totals.
-     */
     showItems?: boolean;
 };
 
@@ -19,10 +16,6 @@ const props = withDefaults(defineProps<Props>(), {
 const preferences = useShopPreferences();
 const currencyCode = computed(() => preferences.currency.value?.code ?? null);
 
-/**
- * The cart in the buyer's currency; a product without a price in it is
- * left out of the totals.
- */
 const lines = computed(() =>
     props.items.map((item) => {
         const price = preferences.priceOf(item.prices);

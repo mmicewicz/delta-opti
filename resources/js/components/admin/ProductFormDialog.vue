@@ -62,10 +62,6 @@ const defaultCategoryId = ref<number | null>(null);
 
 const isEditing = computed(() => props.product !== null);
 
-/**
- * Categories are flat for now; once they can be nested, their children go
- * into the nodes and the tree shows them.
- */
 const categoryNodes = computed<TreeViewNode[]>(() =>
     props.categories.map((category) => ({
         id: category.id,
@@ -84,10 +80,6 @@ const releasePreviews = () => {
     newImages.value = [];
 };
 
-/**
- * The file input is the source of truth for uploads, so its FileList is
- * rebuilt whenever an image is added or removed.
- */
 const syncFileInput = () => {
     if (!fileInput.value) {
         return;

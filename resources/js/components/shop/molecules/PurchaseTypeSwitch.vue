@@ -9,10 +9,6 @@ import type { PurchaseType } from '@/types';
 const preferences = useShopPreferences();
 const http = useHttp<{ type: PurchaseType }>({ type: 'private' });
 
-/**
- * Prices switch at once in the page; the choice is saved in the
- * background so it is kept on the next visit.
- */
 const isCompany = computed({
     get: () => preferences.showNet.value,
     set: (company: boolean) => {

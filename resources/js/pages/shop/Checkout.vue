@@ -35,9 +35,6 @@ const props = defineProps<Props>();
 type FormStep = Exclude<CheckoutStep, 'cart'>;
 type Section = 'contact' | 'shipping' | 'billing';
 
-/**
- * The text fields of the form, the only ones typed into.
- */
 type TextField = {
     [Key in keyof CheckoutForm]: CheckoutForm[Key] extends string ? Key : never;
 }[keyof CheckoutForm];
@@ -75,8 +72,6 @@ const form = useForm<CheckoutForm>('checkout', {
     payment_method_id: null,
 });
 
-// A reactive object is remembered as it is, so the step survives going
-// back in the browser history.
 const progress = useRemember(
     reactive<{ step: FormStep }>({ step: 'details' }),
     'checkout-step',
@@ -188,9 +183,6 @@ const billingAddressFields: FieldConfig[] = [
     },
 ];
 
-/**
- * The props of a field's input; the name and width only place it.
- */
 function inputProps({
     name: _name,
     wide: _wide,
@@ -199,9 +191,6 @@ function inputProps({
     return inputAttributes;
 }
 
-/**
- * Required text of at most the length of its column.
- */
 function requiredText(max = 255): ValidationRule[] {
     return [rules.required(), rules.maxLength(max)];
 }
@@ -262,10 +251,6 @@ function goTo(next: FormStep): void {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/**
- * Check the details; on errors open the sections holding them and move
- * the focus to the first one.
- */
 async function continueFromDetails(): Promise<void> {
     const sections = Object.keys(sectionFields) as Section[];
 
@@ -296,10 +281,6 @@ function continueFromDelivery(): void {
     }
 }
 
-/**
- * Place the order. With the invoice to the shipping address, its fields
- * are copied from the buyer's details, so the order always has them.
- */
 function placeOrder(): void {
     if (!validator.validate(['payment_method_id'])) {
         return;

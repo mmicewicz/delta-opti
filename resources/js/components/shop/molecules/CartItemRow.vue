@@ -40,10 +40,6 @@ watch(
     (saved) => (quantity.value = saved),
 );
 
-/**
- * Save the quantity once the buyer stops clicking, so a few quick clicks
- * on +/- make one request.
- */
 const saveQuantity = useDebounceFn((value: number) => {
     router.patch(
         update.url(props.item.id),

@@ -6,13 +6,7 @@ import type { ShopPrice } from '@/types';
 type Props = {
     price: ShopPrice | null;
     currencyCode: string | null;
-    /**
-     * Show the net amount, as a company buys; a private buyer sees gross.
-     */
     showNet?: boolean;
-    /**
-     * Add a line saying whether the price includes VAT, and at what rate.
-     */
     showVat?: boolean;
     size?: 'md' | 'xl';
     tone?: 'dark' | 'light';
@@ -25,10 +19,6 @@ const props = withDefaults(defineProps<Props>(), {
     tone: 'dark',
 });
 
-/**
- * Only a net amount is labelled: gross is the price a buyer expects, so
- * it carries no note.
- */
 const lines = computed(() => {
     if (!props.price || !props.currencyCode) {
         return null;

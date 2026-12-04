@@ -4,10 +4,6 @@ import type { TreeViewNode } from '@/types';
 
 type Props = {
     nodes: TreeViewNode[];
-    /**
-     * When given, the selected id is submitted under this name with the
-     * surrounding form; an empty value means nothing is selected.
-     */
     name?: string;
     emptyMessage?: string;
 };

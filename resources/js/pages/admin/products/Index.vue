@@ -49,9 +49,6 @@ const { defaultCurrency } = useMoney();
 
 const search = ref(props.filters.search);
 
-/**
- * Whether the list shows net or gross prices; remembered in the browser.
- */
 const priceType = useLocalStorage<PriceType>(
     'admin.products.price-type',
     'net',

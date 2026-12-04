@@ -18,10 +18,6 @@ const emit = defineEmits<{
 
 const hasChildren = computed(() => (props.node.children?.length ?? 0) > 0);
 
-/**
- * Whether the selected node is somewhere below this one, so the branch
- * starts expanded and the selection stays visible.
- */
 const containsSelected = (node: TreeViewNode): boolean =>
     (node.children ?? []).some(
         (child) => child.id === props.selected || containsSelected(child),

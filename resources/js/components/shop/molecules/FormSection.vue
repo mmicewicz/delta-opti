@@ -9,10 +9,6 @@ import {
 type Props = {
     title: string;
     description?: string;
-    /**
-     * Mark the section as holding a field with an error, so it is noticed
-     * while collapsed.
-     */
     invalid?: boolean;
 };
 

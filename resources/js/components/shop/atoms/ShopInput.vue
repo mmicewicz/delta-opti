@@ -9,10 +9,6 @@ type Props = {
     inputmode?: 'text' | 'email' | 'tel' | 'numeric';
     placeholder?: string;
     error?: string;
-    /**
-     * Mark the field as mandatory. Only the label shows it: the form
-     * validates itself, not the browser.
-     */
     required?: boolean;
     mask?: InputMask;
 };
@@ -31,10 +27,6 @@ const emit = defineEmits<{ blur: [] }>();
 
 const model = defineModel<string>({ default: '' });
 
-/**
- * Apply the mask as the buyer types, writing the masked value back into
- * the input so dropped characters never show.
- */
 function onInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     const value = props.mask ? props.mask(input.value) : input.value;
