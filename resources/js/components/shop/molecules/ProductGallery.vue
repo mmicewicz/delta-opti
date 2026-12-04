@@ -97,7 +97,7 @@ useSwipe(viewport, {
 
         <div
             v-if="imageCount > 1"
-            class="flex gap-3 overflow-x-auto pb-1"
+            class="-m-1 flex gap-3 overflow-x-auto p-1"
             role="group"
             aria-label="Choose a photo"
         >
