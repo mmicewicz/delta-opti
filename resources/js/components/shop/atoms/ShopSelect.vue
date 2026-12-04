@@ -44,6 +44,7 @@ const model = defineModel<T>();
             <SelectContent
                 position="popper"
                 :side-offset="8"
+                :body-lock="false"
                 class="z-[60] min-w-(--reka-select-trigger-width) overflow-hidden rounded-2xl bg-white p-1 shadow-xl ring-1 shadow-slate-900/10 ring-slate-900/5 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
             >
                 <SelectViewport>
