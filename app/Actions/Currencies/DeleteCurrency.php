@@ -2,6 +2,7 @@
 
 namespace App\Actions\Currencies;
 
+use App\Enums\CacheTag;
 use App\Models\Currency;
 use Illuminate\Support\Facades\DB;
 
@@ -11,7 +12,8 @@ class DeleteCurrency
 
     /**
      * Delete the given currency. When it was the default one, another
-     * currency (an active one first) takes over that role.
+     * currency (an active one first) takes over that role. Everything
+     * cached with currencies is flushed.
      */
     public function handle(Currency $currency): void
     {
@@ -31,5 +33,7 @@ class DeleteCurrency
                 $this->setDefaultCurrency->handle($nextDefault);
             }
         });
+
+        CacheTag::Currencies->flush();
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Queries\Products;
 
+use App\Enums\CacheKey;
 use App\Enums\ProductHighlight;
 use App\Helpers\ShopProduct;
 use App\Models\Product;
@@ -23,16 +24,18 @@ class ListShopProducts
      */
     public function handle(int $limit, ?ProductHighlight $highlight = null): Collection
     {
-        $products = ShopProduct::forSale(Product::query())
-            ->when($highlight, fn (Builder $query, ProductHighlight $highlight) => $query->where($highlight->column(), true))
-            ->latest('id')
-            ->limit($limit)
-            ->get();
+        return collect(CacheKey::HighlightedProducts->remember(function () use ($limit, $highlight): array {
+            $products = ShopProduct::forSale(Product::query())
+                ->when($highlight, fn (Builder $query, ProductHighlight $highlight) => $query->where($highlight->column(), true))
+                ->latest('id')
+                ->limit($limit)
+                ->get();
 
-        /** @var list<int> $productIds */
-        $productIds = $products->modelKeys();
-        $shopPrices = $this->listShopProductPrices->handle($productIds);
+            /** @var list<int> $productIds */
+            $productIds = $products->modelKeys();
+            $shopPrices = $this->listShopProductPrices->handle($productIds);
 
-        return $products->map(fn (Product $product): array => ShopProduct::card($product, $shopPrices));
+            return $products->map(fn (Product $product): array => ShopProduct::card($product, $shopPrices))->all();
+        }, [$highlight->name ?? 'all', $limit]));
     }
 }

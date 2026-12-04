@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CacheTag;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -11,7 +12,8 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Seed the application's database. The seeders write past the actions,
+     * so everything the shop cached from the previous data is flushed.
      */
     public function run(): void
     {
@@ -33,5 +35,9 @@ class DatabaseSeeder extends Seeder
             CartSeeder::class,
             OrderSeeder::class,
         ]);
+
+        foreach (CacheTag::cases() as $tag) {
+            $tag->flush();
+        }
     }
 }

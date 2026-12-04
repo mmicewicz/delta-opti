@@ -2,6 +2,7 @@
 
 namespace App\Actions\Currencies;
 
+use App\Enums\CacheTag;
 use App\Models\Currency;
 use Illuminate\Support\Facades\DB;
 
@@ -10,6 +11,7 @@ class SetDefaultCurrency
     /**
      * Make the given currency the only default one. The default currency
      * is the one prices are entered in, so it is always active.
+     * Everything cached with currencies is flushed.
      */
     public function handle(Currency $currency): void
     {
@@ -21,5 +23,7 @@ class SetDefaultCurrency
 
             $currency->update(['is_default' => true, 'is_active' => true]);
         });
+
+        CacheTag::Currencies->flush();
     }
 }

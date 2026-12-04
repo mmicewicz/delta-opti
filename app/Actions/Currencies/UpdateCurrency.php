@@ -3,6 +3,7 @@
 namespace App\Actions\Currencies;
 
 use App\Data\CurrencyData;
+use App\Enums\CacheTag;
 use App\Models\Currency;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +13,8 @@ class UpdateCurrency
 
     /**
      * Update the given currency. Marking it as default takes the role
-     * away from the previous default currency.
+     * away from the previous default currency. Everything cached with
+     * currencies is flushed.
      */
     public function handle(Currency $currency, CurrencyData $data): Currency
     {
@@ -28,6 +30,8 @@ class UpdateCurrency
                 $this->setDefaultCurrency->handle($currency);
             }
         });
+
+        CacheTag::Currencies->flush();
 
         return $currency;
     }

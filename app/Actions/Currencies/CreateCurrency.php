@@ -3,6 +3,7 @@
 namespace App\Actions\Currencies;
 
 use App\Data\CurrencyData;
+use App\Enums\CacheTag;
 use App\Models\Currency;
 use Illuminate\Support\Facades\DB;
 
@@ -13,10 +14,11 @@ class CreateCurrency
     /**
      * Create a new currency. The first currency becomes the default one
      * on its own, since there must always be a default currency.
+     * Everything cached with currencies is flushed.
      */
     public function handle(CurrencyData $data): Currency
     {
-        return DB::transaction(function () use ($data): Currency {
+        $currency = DB::transaction(function () use ($data): Currency {
             $currency = Currency::create([
                 'code' => $data->code,
                 'name' => $data->name,
@@ -30,5 +32,9 @@ class CreateCurrency
 
             return $currency;
         });
+
+        CacheTag::Currencies->flush();
+
+        return $currency;
     }
 }

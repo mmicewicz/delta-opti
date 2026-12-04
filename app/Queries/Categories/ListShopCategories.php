@@ -2,6 +2,7 @@
 
 namespace App\Queries\Categories;
 
+use App\Enums\CacheKey;
 use App\Models\Category;
 use Illuminate\Support\Collection;
 
@@ -15,7 +16,7 @@ class ListShopCategories
      */
     public function handle(): Collection
     {
-        return Category::query()
+        return collect(CacheKey::ShopCategories->remember(fn (): array => Category::query()
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
@@ -23,6 +24,7 @@ class ListShopCategories
                 'id' => $category->id,
                 'name' => $category->name,
                 'slug' => $category->slug,
-            ]);
+            ])
+            ->all()));
     }
 }
