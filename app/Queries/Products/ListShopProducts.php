@@ -2,6 +2,7 @@
 
 namespace App\Queries\Products;
 
+use App\Enums\ProductHighlight;
 use App\Helpers\ShopProduct;
 use App\Models\Product;
 use App\Queries\ProductPrices\ListShopProductPrices;
@@ -15,14 +16,15 @@ class ListShopProducts
     ) {}
 
     /**
-     * Get the newest products for sale, shaped for the shop product cards.
+     * Get the newest products for sale, shaped for the shop product cards;
+     * with a highlight, only the products marked for it.
      *
      * @return Collection<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>}>
      */
-    public function handle(int $limit, bool $promotionsOnly = false): Collection
+    public function handle(int $limit, ?ProductHighlight $highlight = null): Collection
     {
         $products = ShopProduct::forSale(Product::query())
-            ->when($promotionsOnly, fn (Builder $query) => $query->where('is_promotion', true))
+            ->when($highlight, fn (Builder $query, ProductHighlight $highlight) => $query->where($highlight->column(), true))
             ->latest('id')
             ->limit($limit)
             ->get();

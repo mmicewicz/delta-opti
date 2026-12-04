@@ -77,7 +77,7 @@ useSwipe(slider, {
         ref="slider"
         class="relative mx-auto w-[90%] overflow-hidden rounded-[2rem] bg-linear-to-br from-[#0d1b3d] via-[#162038] to-[#26292f] text-white shadow-2xl shadow-slate-900/20"
         aria-roledescription="carousel"
-        aria-label="Promoted products"
+        aria-label="Featured products"
     >
         <div
             class="flex transition-transform duration-700 ease-out motion-reduce:transition-none"
@@ -93,7 +93,7 @@ useSwipe(slider, {
                 :inert="index !== activeIndex"
             >
                 <div class="order-2 flex flex-col items-start gap-6 lg:order-1">
-                    <ShopBadge>Promotion</ShopBadge>
+                    <ShopBadge v-if="product.isPromotion">Promotion</ShopBadge>
                     <h2
                         class="text-4xl leading-[1.05] font-black tracking-tight sm:text-5xl xl:text-6xl"
                     >

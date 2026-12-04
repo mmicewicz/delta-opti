@@ -23,10 +23,11 @@ use Illuminate\Support\Str;
  * @property list<string>|null $images
  * @property bool $is_promotion
  * @property bool $is_featured
+ * @property bool $is_in_slider
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['default_category_id', 'name', 'sku', 'slug', 'short_description', 'description', 'images', 'is_promotion', 'is_featured'])]
+#[Fillable(['default_category_id', 'name', 'sku', 'slug', 'short_description', 'description', 'images', 'is_promotion', 'is_featured', 'is_in_slider'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -53,6 +54,7 @@ class Product extends Model
             'images' => 'array',
             'is_promotion' => 'boolean',
             'is_featured' => 'boolean',
+            'is_in_slider' => 'boolean',
         ];
     }
 

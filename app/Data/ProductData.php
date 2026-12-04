@@ -21,6 +21,7 @@ readonly class ProductData
         public ?string $description,
         public bool $isPromotion,
         public bool $isFeatured,
+        public bool $isInSlider,
         public array $keptImages,
         public array $newImages,
         public array $prices,

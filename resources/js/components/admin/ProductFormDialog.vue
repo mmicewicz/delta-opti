@@ -418,6 +418,21 @@ onBeforeUnmount(releasePreviews);
                                             Show on the home page
                                         </Label>
                                     </div>
+
+                                    <div class="flex items-center gap-2">
+                                        <Checkbox
+                                            id="is_in_slider"
+                                            name="is_in_slider"
+                                            data-test="product-is-in-slider-input"
+                                            :default-value="
+                                                props.product?.isInSlider ??
+                                                false
+                                            "
+                                        />
+                                        <Label for="is_in_slider">
+                                            Show in the slider
+                                        </Label>
+                                    </div>
                                 </div>
 
                                 <div class="grid gap-2">
