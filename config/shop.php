@@ -15,6 +15,6 @@ return [
     |
     */
 
-    'cart_reservation_minutes' => (int) env('SHOP_CART_RESERVATION_MINUTES', 60),
+    'cart_reservation_minutes' => (int) env('SHOP_CART_RESERVATION_MINUTES', 15),
 
 ];
