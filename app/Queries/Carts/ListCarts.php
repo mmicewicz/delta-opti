@@ -33,7 +33,8 @@ class ListCarts
             'updatedAt' => 'updated_at',
         ][$sort->column ?? ''] ?? null;
 
-        return Cart::query()
+        /** @var LengthAwarePaginator<int, array{id: int, number: string, currencyCode: string, productsCount: int, unitsCount: int, totalGross: int, status: 'paid'|'reserving'|'expired', paidAt: string|null, updatedAt: string|null}> $carts */
+        $carts = Cart::query()
             ->select('carts.*')
             ->with('currency:id,code')
             ->withCount('items')
@@ -57,6 +58,8 @@ class ListCarts
                 'paidAt' => $cart->paid_at?->toIso8601String(),
                 'updatedAt' => $cart->updated_at?->toIso8601String(),
             ]);
+
+        return $carts;
     }
 
     /**

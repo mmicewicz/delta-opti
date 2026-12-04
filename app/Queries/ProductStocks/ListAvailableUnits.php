@@ -19,7 +19,7 @@ class ListAvailableUnits
      * many units that cart may hold.
      *
      * @param  list<int>  $productIds
-     * @return Collection<int, int>
+     * @return Collection<int, int<0, max>>
      */
     public function handle(array $productIds, ?int $exceptCartId = null): Collection
     {

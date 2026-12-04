@@ -16,7 +16,7 @@ class ShowOrderFulfilment
      * holds now, so the worker can choose where to send them from. Places
      * are ordered by name; a place without the product holds 0.
      *
-     * @return array{id: int, number: string, awaitsFulfilment: bool, items: Collection<int, array{id: int, productName: string, productSku: string, quantity: int, stocks: list<array{placeId: int, placeName: string, quantity: int}>}>}
+     * @return array{id: int, number: string, awaitsFulfilment: bool, items: Collection<int, array{id: int, productName: string, productSku: string, quantity: int, stocks: array<int, array{placeId: int, placeName: string, quantity: int}>}>}
      */
     public function handle(Order $order): array
     {
