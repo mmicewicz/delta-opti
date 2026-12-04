@@ -5,7 +5,6 @@ import type { ShopProduct } from '@/types';
 
 type Props = {
     products: ShopProduct[];
-    currencyCode: string | null;
 };
 
 defineProps<Props>();
@@ -20,7 +19,6 @@ defineProps<Props>();
             v-for="product in products"
             :key="product.id"
             :product="product"
-            :currency-code="currencyCode"
         />
     </div>
     <div

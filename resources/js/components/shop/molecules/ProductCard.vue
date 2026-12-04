@@ -6,17 +6,18 @@ import ProductImage from '@/components/shop/atoms/ProductImage.vue';
 import ShopBadge from '@/components/shop/atoms/ShopBadge.vue';
 import ShopButton from '@/components/shop/atoms/ShopButton.vue';
 import AddToCartButton from '@/components/shop/molecules/AddToCartButton.vue';
-import { show } from '@/routes/products';
+import { useShop } from '@/composables/useShop';
+import { productUrl } from '@/lib/shop';
 import type { ShopProduct } from '@/types';
 
 type Props = {
     product: ShopProduct;
-    currencyCode: string | null;
 };
 
 const props = defineProps<Props>();
 
-const detailsUrl = computed(() => show.url(props.product.slug));
+const shop = useShop();
+const detailsUrl = computed(() => productUrl(props.product));
 </script>
 
 <template>
@@ -46,7 +47,8 @@ const detailsUrl = computed(() => show.url(props.product.slug));
 
             <PriceTag
                 :price="product.price"
-                :currency-code="currencyCode"
+                :currency-code="shop.currency?.code ?? null"
+                :show-net="shop.purchaseType === 'company'"
                 class="mt-auto"
             />
 

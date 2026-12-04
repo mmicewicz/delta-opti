@@ -4,6 +4,7 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Currency;
 use App\Models\ProductPrice;
+use App\Models\ProductStock;
 use App\Queries\Currencies\FindShopCurrency;
 use Illuminate\Support\Str;
 
@@ -11,13 +12,14 @@ test('a product can be added to a new cart in the buyer\'s currency', function (
     $sessionId = Str::random(40);
     $currency = Currency::factory()->default()->create();
     $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
 
     $response = $this
         ->withCookie(config('session.cookie'), $sessionId)
         ->from(route('home'))
         ->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 2]);
 
-    $response->assertRedirect(route('home'));
+    $response->assertRedirect(route('home'))->assertSessionHasNoErrors();
     $this->assertDatabaseHas('carts', ['session_id' => $sessionId, 'currency_id' => $currency->id]);
     $this->assertDatabaseHas('cart_items', ['product_id' => $price->product_id, 'quantity' => 2]);
 });
@@ -27,6 +29,7 @@ test('adding a product already in the cart adds units to it', function () {
     $currency = Currency::factory()->default()->create();
     $cart = Cart::factory()->create(['session_id' => $sessionId, 'currency_id' => $currency->id]);
     $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
     $item = CartItem::factory()->for($cart)->create(['product_id' => $price->product_id, 'quantity' => 1]);
 
     $this
@@ -35,6 +38,33 @@ test('adding a product already in the cart adds units to it', function () {
 
     expect($item->refresh()->quantity)->toBe(4);
     $this->assertDatabaseCount('cart_items', 1);
+});
+
+test('the cart cannot hold more units than all places have in stock', function () {
+    $sessionId = Str::random(40);
+    $currency = Currency::factory()->default()->create();
+    $cart = Cart::factory()->create(['session_id' => $sessionId, 'currency_id' => $currency->id]);
+    $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 2]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 3]);
+    $item = CartItem::factory()->for($cart)->create(['product_id' => $price->product_id, 'quantity' => 2]);
+
+    $response = $this
+        ->withCookie(config('session.cookie'), $sessionId)
+        ->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 4]);
+
+    $response->assertSessionHasErrors(['quantity' => 'Only 3 more units of this product are in stock.']);
+    expect($item->refresh()->quantity)->toBe(2);
+});
+
+test('a product out of stock cannot be added to the cart', function () {
+    $currency = Currency::factory()->default()->create();
+    $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+
+    $response = $this->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1]);
+
+    $response->assertSessionHasErrors(['quantity' => 'There are no more units of this product in stock.']);
+    $this->assertDatabaseCount('carts', 0);
 });
 
 test('a product without a price in the buyer\'s currency cannot be added to the cart', function () {

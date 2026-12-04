@@ -12,67 +12,60 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 test('the home page shows promoted and newest products priced in the default currency', function () {
     $currency = Currency::factory()->default()->create(['code' => 'PLN']);
-    $promoted = ProductPrice::factory()->create([
-        'product_id' => Product::factory()->create(['is_promotion' => true]),
-        'currency_id' => $currency->id,
-        'net' => 1000,
-        'gross' => 1230,
-    ]);
-    $regular = ProductPrice::factory()->create([
-        'product_id' => Product::factory()->create(['is_promotion' => false]),
-        'currency_id' => $currency->id,
-    ]);
-    ProductPrice::factory()->create([
-        'product_id' => Product::factory()->create(['is_promotion' => true]),
-        'currency_id' => Currency::factory(),
-    ]);
+    $category = Category::factory()->create(['slug' => 'books']);
+    $promoted = productForSale(
+        $currency,
+        ['is_promotion' => true, 'default_category_id' => $category->id],
+        ['net' => 1000, 'gross' => 1230, 'tax_rate' => 23],
+    );
+    $regular = productForSale($currency, ['is_promotion' => false]);
+    productForSale(Currency::factory()->create(), ['is_promotion' => true]);
 
     $response = $this->get(route('home'));
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('shop/Home')
         ->has('promotions', 1)
-        ->where('promotions.0.id', $promoted->product_id)
-        ->where('promotions.0.price', ['taxRate' => $promoted->tax_rate, 'net' => 1000, 'gross' => 1230])
+        ->where('promotions.0.id', $promoted->id)
+        ->where('promotions.0.categorySlug', 'books')
+        ->where('promotions.0.price', ['taxRate' => 23, 'net' => 1000, 'gross' => 1230])
         ->has('products', 2)
-        ->where('products.0.id', $regular->product_id)
-        ->where('products.1.id', $promoted->product_id)
+        ->where('products.0.id', $regular->id)
+        ->where('products.1.id', $promoted->id)
         ->where('shop.currency.code', 'PLN')
+        ->where('shop.purchaseType', 'private')
         ->where('shop.cartItemsCount', 0)
     );
 });
 
 test('the home page lists at most eight products', function () {
     $currency = Currency::factory()->default()->create();
-    ProductPrice::factory(9)->create(['currency_id' => $currency->id]);
+    foreach (range(1, 9) as $i) {
+        productForSale($currency);
+    }
 
     $response = $this->get(route('home'));
 
     $response->assertInertia(fn (Assert $page) => $page->has('products', 8));
 });
 
-test('the home page lists only the products of the chosen active category', function () {
+test('the home page leaves out products without an active category', function () {
     $currency = Currency::factory()->default()->create();
-    $category = Category::factory()->create(['slug' => 'books', 'is_active' => true]);
-    $inCategory = ProductPrice::factory()->create([
-        'product_id' => Product::factory()->create(['default_category_id' => $category->id]),
+    productForSale($currency, ['default_category_id' => Category::factory()->inactive()]);
+    ProductPrice::factory()->create([
+        'product_id' => Product::factory()->create(['default_category_id' => null]),
         'currency_id' => $currency->id,
     ]);
-    ProductPrice::factory()->create(['currency_id' => $currency->id]);
 
-    $response = $this->get(route('home', ['category' => 'books']));
+    $response = $this->get(route('home'));
 
-    $response->assertInertia(fn (Assert $page) => $page
-        ->has('products', 1)
-        ->where('products.0.id', $inCategory->product_id)
-        ->where('category.slug', 'books')
-    );
+    $response->assertInertia(fn (Assert $page) => $page->has('products', 0));
 });
 
 test('the home page shows prices in the currency the buyer chose', function () {
     Currency::factory()->default()->create();
     $euro = Currency::factory()->create(['code' => 'EUR']);
-    $price = ProductPrice::factory()->create(['currency_id' => $euro->id]);
+    $product = productForSale($euro);
 
     $response = $this
         ->withSession([FindShopCurrency::SESSION_KEY => $euro->id])
@@ -81,7 +74,7 @@ test('the home page shows prices in the currency the buyer chose', function () {
     $response->assertInertia(fn (Assert $page) => $page
         ->where('shop.currency.code', 'EUR')
         ->has('products', 1)
-        ->where('products.0.id', $price->product_id)
+        ->where('products.0.id', $product->id)
     );
 });
 
@@ -102,8 +95,8 @@ test('the shop layout gets the active categories and the units in the buyer\'s c
     CartItem::factory()->for($cart)->create(['quantity' => 2]);
     CartItem::factory()->for($cart)->create(['quantity' => 3]);
     CartItem::factory()->create(['quantity' => 7]);
-    $active = Category::factory()->create(['is_active' => true]);
-    Category::factory()->create(['is_active' => false]);
+    $active = Category::factory()->create();
+    Category::factory()->inactive()->create();
 
     $response = $this
         ->withCookie(config('session.cookie'), $sessionId)

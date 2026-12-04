@@ -10,6 +10,11 @@ export type ShopCategory = {
 };
 
 /**
+ * Who the buyer shops as: a company sees net prices first.
+ */
+export type PurchaseType = 'private' | 'company';
+
+/**
  * A current price in the buyer's currency, amounts in the minor unit.
  */
 export type ShopPrice = {
@@ -26,6 +31,7 @@ export type ShopProduct = {
     id: number;
     name: string;
     slug: string;
+    categorySlug: string | null;
     shortDescription: string | null;
     imageUrl: string | null;
     isPromotion: boolean;
@@ -33,13 +39,15 @@ export type ShopProduct = {
 };
 
 /**
- * A product on its own shop page.
+ * A product on its own shop page, with the units in stock across all
+ * places.
  */
 export type ShopProductDetails = ShopProduct & {
     sku: string;
     description: string | null;
     imageUrls: string[];
     category: Pick<ShopCategory, 'name' | 'slug'> | null;
+    stock: number;
 };
 
 /**
@@ -49,5 +57,6 @@ export type ShopSharedData = {
     categories: ShopCategory[];
     currencies: PriceCurrency[];
     currency: DefaultCurrency | null;
+    purchaseType: PurchaseType;
     cartItemsCount: number;
 };

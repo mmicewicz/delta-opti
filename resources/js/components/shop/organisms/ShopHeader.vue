@@ -6,6 +6,7 @@ import ShopLogo from '@/components/shop/atoms/ShopLogo.vue';
 import CartIndicator from '@/components/shop/molecules/CartIndicator.vue';
 import CategoryNav from '@/components/shop/molecules/CategoryNav.vue';
 import CurrencySwitcher from '@/components/shop/molecules/CurrencySwitcher.vue';
+import PurchaseTypeSwitch from '@/components/shop/molecules/PurchaseTypeSwitch.vue';
 import { useShop } from '@/composables/useShop';
 
 const shop = useShop();
@@ -25,7 +26,11 @@ const isMenuOpen = ref(false);
                     class="hidden min-w-0 flex-1 justify-center overflow-x-auto lg:flex"
                 />
 
-                <div class="ml-auto flex items-center gap-2 lg:ml-0">
+                <div class="ml-auto flex items-center gap-3 lg:ml-0">
+                    <PurchaseTypeSwitch
+                        :purchase-type="shop.purchaseType"
+                        class="hidden md:inline-flex"
+                    />
                     <CurrencySwitcher
                         :currencies="shop.currencies"
                         :currency="shop.currency"
@@ -55,11 +60,14 @@ const isMenuOpen = ref(false);
                     orientation="vertical"
                     @navigate="isMenuOpen = false"
                 />
-                <CurrencySwitcher
-                    :currencies="shop.currencies"
-                    :currency="shop.currency"
-                    class="mt-4 sm:hidden"
-                />
+                <div class="mt-4 flex flex-wrap items-center gap-4 md:hidden">
+                    <CurrencySwitcher
+                        :currencies="shop.currencies"
+                        :currency="shop.currency"
+                        class="sm:hidden"
+                    />
+                    <PurchaseTypeSwitch :purchase-type="shop.purchaseType" />
+                </div>
             </div>
         </div>
     </header>

@@ -15,22 +15,19 @@ class ListShopProducts
     ) {}
 
     /**
-     * Get the newest products that can be bought in the given currency,
-     * shaped for the shop product cards. Products without a price in that
-     * currency are not for sale there, so they are left out.
+     * Get the newest products for sale in the given currency, shaped for
+     * the shop product cards.
      *
-     * @return Collection<int, array{id: int, name: string, slug: string, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, price: array{taxRate: int, net: int, gross: int}|null}>
+     * @return Collection<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, price: array{taxRate: int, net: int, gross: int}|null}>
      */
-    public function handle(?int $currencyId, int $limit, bool $promotionsOnly = false, ?int $categoryId = null): Collection
+    public function handle(?int $currencyId, int $limit, bool $promotionsOnly = false): Collection
     {
         if ($currencyId === null) {
             return collect();
         }
 
-        $products = Product::query()
-            ->whereHas('prices', fn (Builder $query) => $query->where('currency_id', $currencyId))
+        $products = ShopProduct::forSale(Product::query(), $currencyId)
             ->when($promotionsOnly, fn (Builder $query) => $query->where('is_promotion', true))
-            ->when($categoryId, fn (Builder $query, int $categoryId) => $query->where('default_category_id', $categoryId))
             ->latest('id')
             ->limit($limit)
             ->get();

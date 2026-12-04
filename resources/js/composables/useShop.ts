@@ -7,6 +7,7 @@ const emptyShop: ShopSharedData = {
     categories: [],
     currencies: [],
     currency: null,
+    purchaseType: 'private',
     cartItemsCount: 0,
 };
 
