@@ -24,4 +24,12 @@ class SelectCurrencyRequest extends FormRequest
             ],
         ];
     }
+
+    /**
+     * The id of the currency the buyer chose.
+     */
+    public function currencyId(): int
+    {
+        return $this->integer('currency_id');
+    }
 }

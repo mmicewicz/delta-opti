@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\OrderStatus;
-use App\Http\Controllers\Shop\CheckoutController;
 use App\Models\Carrier;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -10,6 +9,7 @@ use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\ProductPrice;
 use App\Models\ProductStock;
+use App\Queries\Orders\FindPlacedOrderNumber;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -159,7 +159,7 @@ test('placing the order pays for the cart and makes a paid order from it, withou
     $this->withCookie(config('session.cookie'), $sessionId)
         ->post(route('checkout.store'), $details)
         ->assertRedirect(route('checkout.thank-you'))
-        ->assertSessionHas(CheckoutController::PLACED_ORDER_SESSION_KEY, $orderNumber);
+        ->assertSessionHas(FindPlacedOrderNumber::SESSION_KEY, $orderNumber);
 
     expect($item->cart->refresh()->isPaid())->toBeTrue();
     $order = Order::query()->sole();
@@ -191,7 +191,7 @@ test('an order whose products are each held in a single place is fulfilled from 
 });
 
 test('the thank-you page shows the number of the placed order', function () {
-    $this->withSession([CheckoutController::PLACED_ORDER_SESSION_KEY => 'ORD/2026/12/0007'])
+    $this->withSession([FindPlacedOrderNumber::SESSION_KEY => 'ORD/2026/12/0007'])
         ->get(route('checkout.thank-you'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page

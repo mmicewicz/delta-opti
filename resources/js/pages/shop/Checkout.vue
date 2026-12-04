@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, useForm, useRemember } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, ShoppingBag } from '@lucide/vue';
-import { computed, nextTick, reactive } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import ShopButton from '@/components/shop/atoms/ShopButton.vue';
 import ShopCheckbox from '@/components/shop/atoms/ShopCheckbox.vue';
@@ -10,6 +10,7 @@ import CartSummary from '@/components/shop/molecules/CartSummary.vue';
 import CheckoutSteps from '@/components/shop/molecules/CheckoutSteps.vue';
 import ChoiceOption from '@/components/shop/molecules/ChoiceOption.vue';
 import FormSection from '@/components/shop/molecules/FormSection.vue';
+import PaymentPending from '@/components/shop/molecules/PaymentPending.vue';
 import SectionHeading from '@/components/shop/molecules/SectionHeading.vue';
 import { rules, useValidator } from '@/composables/useValidator';
 import type { ValidationRule } from '@/composables/useValidator';
@@ -31,6 +32,8 @@ type Props = {
 };
 
 const props = defineProps<Props>();
+
+const PAYMENT_SIMULATION_MS = 2000;
 
 type FormStep = Exclude<CheckoutStep, 'cart'>;
 type Section = 'contact' | 'shipping' | 'billing';
@@ -246,6 +249,14 @@ const selectedCarrier = computed(() =>
     props.carriers.find((carrier) => carrier.id === form.carrier_id),
 );
 
+const selectedPaymentMethod = computed(() =>
+    props.paymentMethods.find(
+        (paymentMethod) => paymentMethod.id === form.payment_method_id,
+    ),
+);
+
+const isPaying = ref(false);
+
 function goTo(next: FormStep): void {
     progress.step = next;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -281,10 +292,13 @@ function continueFromDelivery(): void {
     }
 }
 
-function placeOrder(): void {
+async function placeOrder(): Promise<void> {
     if (!validator.validate(['payment_method_id'])) {
         return;
     }
+
+    isPaying.value = true;
+    await new Promise((resolve) => setTimeout(resolve, PAYMENT_SIMULATION_MS));
 
     form.transform((data) => {
         const sameAddress = data.billing_same_as_shipping;
@@ -312,6 +326,9 @@ function placeOrder(): void {
                 : data.billing_country,
         };
     }).post(store.url(), {
+        onFinish: () => {
+            isPaying.value = false;
+        },
         onSuccess: () => {
             form.reset();
             validator.reset();
@@ -334,6 +351,11 @@ function placeOrder(): void {
 
 <template>
     <Head title="Checkout" />
+
+    <PaymentPending
+        v-if="isPaying"
+        :payment-method="selectedPaymentMethod?.name"
+    />
 
     <div class="mx-auto w-[90%] max-w-7xl space-y-10">
         <CheckoutSteps :current="step" />
@@ -558,7 +580,7 @@ function placeOrder(): void {
                     <div class="flex flex-wrap justify-between gap-3">
                         <ShopButton
                             variant="outline"
-                            :disabled="form.processing"
+                            :disabled="isPaying || form.processing"
                             @click="goTo('delivery')"
                         >
                             <ArrowLeft class="size-4" />
@@ -567,14 +589,16 @@ function placeOrder(): void {
                         <ShopButton
                             variant="accent"
                             size="lg"
-                            :disabled="form.processing"
+                            :disabled="isPaying || form.processing"
                             @click="placeOrder"
                         >
                             <ShoppingBag class="size-4" />
                             {{
-                                form.processing
-                                    ? 'Placing the order…'
-                                    : 'Place order and pay'
+                                isPaying
+                                    ? 'Paying…'
+                                    : form.processing
+                                      ? 'Placing the order…'
+                                      : 'Place order and pay'
                             }}
                         </ShopButton>
                     </div>

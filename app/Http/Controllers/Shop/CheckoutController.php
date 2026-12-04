@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Shop;
 
 use App\Actions\Orders\PlaceOrder;
+use App\Actions\Orders\RememberPlacedOrder;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\PlaceOrderRequest;
 use App\Queries\Carriers\ListActiveCarriers;
 use App\Queries\Carts\FindShopCart;
 use App\Queries\Carts\ShowShopCart;
+use App\Queries\Orders\FindPlacedOrderNumber;
 use App\Queries\PaymentMethods\ListActivePaymentMethods;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,12 +18,6 @@ use Inertia\Response;
 
 class CheckoutController extends Controller
 {
-    /**
-     * The session key holding the number of the order the buyer placed
-     * last, shown on the thank-you page.
-     */
-    public const string PLACED_ORDER_SESSION_KEY = 'shop_placed_order_number';
-
     /**
      * Display the checkout: the buyer's details, then the delivery and the
      * payment, chosen from the active carriers and payment methods. An
@@ -51,8 +47,12 @@ class CheckoutController extends Controller
      * thank-you page. The session gets a new id, so the paid cart stays
      * with the order and the buyer's next product starts a new cart.
      */
-    public function store(PlaceOrderRequest $request, FindShopCart $findShopCart, PlaceOrder $placeOrder): RedirectResponse
-    {
+    public function store(
+        PlaceOrderRequest $request,
+        FindShopCart $findShopCart,
+        PlaceOrder $placeOrder,
+        RememberPlacedOrder $rememberPlacedOrder,
+    ): RedirectResponse {
         $cart = $findShopCart->handle($request->session()->getId());
 
         if ($cart === null) {
@@ -61,8 +61,7 @@ class CheckoutController extends Controller
 
         $order = $placeOrder->handle($cart, $request->toData());
 
-        $request->session()->regenerate();
-        $request->session()->put(self::PLACED_ORDER_SESSION_KEY, $order->number);
+        $rememberPlacedOrder->handle($request->session(), $order);
 
         return to_route('checkout.thank-you');
     }
@@ -71,11 +70,11 @@ class CheckoutController extends Controller
      * Display the thank-you page with the number of the order the buyer
      * placed; without one there is nothing to thank for.
      */
-    public function thankYou(Request $request): Response|RedirectResponse
+    public function thankYou(Request $request, FindPlacedOrderNumber $findPlacedOrderNumber): Response|RedirectResponse
     {
-        $orderNumber = $request->session()->get(self::PLACED_ORDER_SESSION_KEY);
+        $orderNumber = $findPlacedOrderNumber->handle($request->session());
 
-        if (! is_string($orderNumber)) {
+        if ($orderNumber === null) {
             return to_route('home');
         }
 

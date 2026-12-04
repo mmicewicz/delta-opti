@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Shop;
 
-use App\Enums\PurchaseType;
+use App\Actions\PurchaseTypes\SelectPurchaseType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Shop\SelectPurchaseTypeRequest;
 use Illuminate\Http\Response;
@@ -14,9 +14,9 @@ class PurchaseTypeController extends Controller
      * first) or as a company (net prices first). The page switches the
      * prices itself, so nothing is sent back.
      */
-    public function __invoke(SelectPurchaseTypeRequest $request): Response
+    public function __invoke(SelectPurchaseTypeRequest $request, SelectPurchaseType $selectPurchaseType): Response
     {
-        $request->session()->put(PurchaseType::SESSION_KEY, $request->enum('type', PurchaseType::class)?->value);
+        $selectPurchaseType->handle($request->session(), $request->purchaseType());
 
         return response()->noContent();
     }

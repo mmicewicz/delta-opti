@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Actions\Orders\DeleteOrder;
 use App\Actions\Orders\FulfilOrder;
 use App\Actions\Orders\UpdateOrderStatus;
-use App\Data\SortData;
 use App\Enums\OrderStatus;
+use App\Http\Requests\ListingRequest;
 use App\Http\Requests\Orders\FulfilOrderRequest;
 use App\Http\Requests\Orders\UpdateOrderStatusRequest;
 use App\Models\Order;
@@ -15,7 +15,6 @@ use App\Queries\Orders\ShowOrder;
 use App\Queries\Orders\ShowOrderFulfilment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,10 +23,10 @@ class OrderController extends Controller
     /**
      * Display a listing of the orders.
      */
-    public function index(Request $request, ListOrders $listOrders): Response
+    public function index(ListingRequest $request, ListOrders $listOrders): Response
     {
-        $search = $request->string('search')->trim()->toString();
-        $sort = SortData::fromRequest($request);
+        $search = $request->search();
+        $sort = $request->sorting();
 
         return Inertia::render('admin/orders/Index', [
             'orders' => $listOrders->handle($search !== '' ? $search : null, $sort),
