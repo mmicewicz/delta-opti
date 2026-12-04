@@ -19,7 +19,9 @@ class OrderSeeder extends Seeder
     /**
      * Seed 20 orders from the last 30 days, in random statuses, each with a
      * few products at their current price in the default currency. Stock is
-     * not decreased: these are sample data, not placed orders. The dates are
+     * not decreased: these are sample data, not placed orders. Fulfilled and
+     * delivered orders get a fulfilment time, so only the waiting ones
+     * reserve products. The dates are
      * created in order, so the ids follow them as with real orders. The
      * numbers are given here, as the seeders run without the model events
      * that number orders.
@@ -48,10 +50,13 @@ class OrderSeeder extends Seeder
             $paymentMethod = $paymentMethods->isNotEmpty() ? $paymentMethods->random() : PaymentMethod::factory()->create();
             $carrier = $carriers->isNotEmpty() ? $carriers->random() : Carrier::factory()->create();
 
+            $status = fake()->randomElement(OrderStatus::cases());
+
             $order = Order::factory()
-                ->status(fake()->randomElement(OrderStatus::cases()))
+                ->status($status)
                 ->when(fake()->boolean(30), fn ($factory) => $factory->forCompany())
                 ->create([
+                    'fulfilled_at' => in_array($status, [OrderStatus::Fulfilled, OrderStatus::Delivered], true) ? $createdAt : null,
                     'currency_id' => $currency->id,
                     'currency_code' => $currency->code,
                     'payment_method_id' => $paymentMethod->id,

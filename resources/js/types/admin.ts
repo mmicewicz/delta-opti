@@ -84,6 +84,15 @@ export type ProductStock = {
     quantity: number;
 };
 
+/**
+ * Units of a product held back from sale: in carts that still reserve
+ * them and in orders waiting for fulfilment.
+ */
+export type ProductReservation = {
+    inCarts: number;
+    inOrders: number;
+};
+
 export type Product = {
     id: number;
     defaultCategoryId: number | null;
@@ -98,6 +107,7 @@ export type Product = {
     isInSlider: boolean;
     currentPrices: ProductCurrentPrice[];
     stocks: ProductStock[];
+    reserved: ProductReservation;
 };
 
 /**
@@ -132,6 +142,7 @@ export type OrderStatus =
     | 'ordered'
     | 'paid'
     | 'processing'
+    | 'fulfilled'
     | 'delivered'
     | 'cancelled';
 
@@ -153,7 +164,16 @@ export type OrderListItem = {
     email: string;
     currencyCode: string;
     totalGross: number;
+    awaitsFulfilment: boolean;
     createdAt: string | null;
+};
+
+/**
+ * Units of an ordered product sent from a place.
+ */
+export type OrderItemShipment = {
+    placeName: string;
+    quantity: number;
 };
 
 /**
@@ -168,9 +188,33 @@ export type OrderItem = {
     net: number;
     gross: number;
     quantity: number;
+    shipments: OrderItemShipment[];
+};
+
+/**
+ * What a worker needs to fulfil an order: each ordered product with the
+ * units every place holds.
+ */
+export type OrderFulfilment = {
+    id: number;
+    number: string;
+    awaitsFulfilment: boolean;
+    items: {
+        id: number;
+        productName: string;
+        productSku: string;
+        quantity: number;
+        stocks: {
+            placeId: number;
+            placeName: string;
+            quantity: number;
+        }[];
+    }[];
 };
 
 export type Order = OrderListItem & {
+    settableStatuses: OrderStatus[];
+    fulfilledAt: string | null;
     phone: string;
     shippingAddress: string;
     shippingCity: string;
@@ -200,8 +244,16 @@ export type CartListItem = {
     productsCount: number;
     unitsCount: number;
     totalGross: number;
+    status: CartStatus;
+    paidAt: string | null;
     updatedAt: string | null;
 };
+
+/**
+ * A paid cart became an order; a reserving one still holds its products;
+ * an expired one was left unchanged for too long and holds nothing.
+ */
+export type CartStatus = 'paid' | 'reserving' | 'expired';
 
 /**
  * A product reserved in a cart, at its current price in the cart's

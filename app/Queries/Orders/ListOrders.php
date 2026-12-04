@@ -19,7 +19,7 @@ class ListOrders
      * in the database from the copied item amounts, in the minor unit.
      * Orders are sorted by the requested column, or newest first.
      *
-     * @return LengthAwarePaginator<int, array{id: int, number: string, status: string, statusLabel: string, firstName: string, lastName: string, email: string, currencyCode: string, totalGross: int, createdAt: string|null}>
+     * @return LengthAwarePaginator<int, array{id: int, number: string, status: string, statusLabel: string, firstName: string, lastName: string, email: string, currencyCode: string, totalGross: int, awaitsFulfilment: bool, createdAt: string|null}>
      */
     public function handle(?string $search = null, SortData $sort = new SortData, int $perPage = 15): LengthAwarePaginator
     {
@@ -52,6 +52,7 @@ class ListOrders
                 'email' => $order->email,
                 'currencyCode' => $order->currency_code,
                 'totalGross' => (int) $order->getAttribute('total_gross'),
+                'awaitsFulfilment' => $order->awaitsFulfilment(),
                 'createdAt' => $order->created_at?->toIso8601String(),
             ]);
     }

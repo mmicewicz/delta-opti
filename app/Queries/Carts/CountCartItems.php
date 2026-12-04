@@ -14,7 +14,7 @@ class CountCartItems
     public function handle(string $sessionId): int
     {
         return (int) CartItem::query()
-            ->whereHas('cart', fn (Builder $query) => $query->where('session_id', $sessionId))
+            ->whereHas('cart', fn (Builder $query) => $query->where('session_id', $sessionId)->whereNull('paid_at'))
             ->sum('quantity');
     }
 }

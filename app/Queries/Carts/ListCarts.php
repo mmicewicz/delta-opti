@@ -19,11 +19,13 @@ class ListCarts
      * Get a page of carts, shaped for the admin listing: only what the
      * table shows. The full cart is read by ShowCart. The total uses the
      * current price in the cart's currency; products without one are left
-     * out. Amounts are in the minor unit. Carts are sorted by the requested
+     * out. Amounts are in the minor unit. The status tells a paid cart, which
+     * became an order, from one that still reserves its products and one
+     * whose reservation ran out. Carts are sorted by the requested
      * column, or most recently changed first; the total is priced after the
      * page is read, so the listing cannot be sorted by it.
      *
-     * @return LengthAwarePaginator<int, array{id: int, number: string, currencyCode: string, productsCount: int, unitsCount: int, totalGross: int, updatedAt: string|null}>
+     * @return LengthAwarePaginator<int, array{id: int, number: string, currencyCode: string, productsCount: int, unitsCount: int, totalGross: int, status: 'paid'|'reserving'|'expired', paidAt: string|null, updatedAt: string|null}>
      */
     public function handle(SortData $sort = new SortData, int $perPage = 15): LengthAwarePaginator
     {
@@ -59,6 +61,8 @@ class ListCarts
             'productsCount' => $cart->items->count(),
             'unitsCount' => (int) $cart->items->sum('quantity'),
             'totalGross' => CartPricing::totals($cart, $currentPrices)['gross'],
+            'status' => $cart->isPaid() ? 'paid' : ($cart->isReserving() ? 'reserving' : 'expired'),
+            'paidAt' => $cart->paid_at?->toIso8601String(),
             'updatedAt' => $cart->updated_at?->toIso8601String(),
         ]);
     }

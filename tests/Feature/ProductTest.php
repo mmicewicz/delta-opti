@@ -1,7 +1,12 @@
 <?php
 
+use App\Enums\OrderStatus;
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Currency;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Place;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -97,6 +102,23 @@ test('the products listing gets the current price in each currency, the stock in
         ->has('products.data.0.stocks', 1)
         ->where('products.data.0.stocks.0.placeId', $stock->place_id)
         ->where('products.data.0.stocks.0.quantity', 7)
+    );
+});
+
+test('the products listing counts the units reserved in carts and in orders waiting for fulfilment', function () {
+    $user = User::factory()->create();
+    $product = Product::factory()->create();
+    CartItem::factory()->create(['product_id' => $product->id, 'quantity' => 2]);
+    Cart::withoutTouching(fn () => CartItem::factory()->for(Cart::factory()->expired())->create(['product_id' => $product->id, 'quantity' => 5]));
+    OrderItem::factory()->for(Order::factory()->status(OrderStatus::Paid))->create(['product_id' => $product->id, 'quantity' => 3]);
+    OrderItem::factory()->for(Order::factory()->fulfilled())->create(['product_id' => $product->id, 'quantity' => 5]);
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.products.index', ['search' => $product->sku]));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('products.data.0.reserved', ['inCarts' => 2, 'inOrders' => 3])
     );
 });
 

@@ -160,28 +160,65 @@ export function createColumns({
             id: 'stock',
             header: () => h('div', { class: 'text-right' }, 'Stock'),
             cell: ({ row }) => {
-                const stocks = row.original.stocks;
+                const { stocks, reserved } = row.original;
                 const total = stocks.reduce(
                     (sum, stock) => sum + stock.quantity,
                     0,
                 );
-
-                return h(
-                    'div',
-                    {
-                        class: [
-                            'text-right font-medium tabular-nums',
-                            { 'text-destructive': !total },
-                        ],
-                        title: stocks
-                            .map(
-                                (stock) =>
-                                    `${placeNames.get(stock.placeId) ?? '—'}: ${quantityFormatter.format(stock.quantity)}`,
-                            )
-                            .join('\n'),
-                    },
-                    quantityFormatter.format(total),
+                const free = Math.max(
+                    0,
+                    total - reserved.inCarts - reserved.inOrders,
                 );
+                const reservationBadge = (
+                    label: string,
+                    quantity: number,
+                    title: string,
+                ) =>
+                    quantity > 0
+                        ? h(
+                              Badge,
+                              {
+                                  variant: 'outline',
+                                  class: 'px-1.5 text-[10px] tabular-nums',
+                                  title,
+                              },
+                              () =>
+                                  `${label} ${quantityFormatter.format(quantity)}`,
+                          )
+                        : null;
+
+                return h('div', { class: 'flex flex-col items-end gap-1' }, [
+                    h(
+                        'div',
+                        {
+                            class: [
+                                'font-medium tabular-nums',
+                                { 'text-destructive': !free },
+                            ],
+                            title: [
+                                ...stocks.map(
+                                    (stock) =>
+                                        `${placeNames.get(stock.placeId) ?? '—'}: ${quantityFormatter.format(stock.quantity)}`,
+                                ),
+                                `Free to sell: ${quantityFormatter.format(free)}`,
+                            ].join('\n'),
+                            'data-test': 'product-stock',
+                        },
+                        quantityFormatter.format(total),
+                    ),
+                    h('div', { class: 'flex gap-1' }, [
+                        reservationBadge(
+                            'Carts',
+                            reserved.inCarts,
+                            'Reserved in carts that have not expired',
+                        ),
+                        reservationBadge(
+                            'Orders',
+                            reserved.inOrders,
+                            'Reserved in orders waiting for fulfilment',
+                        ),
+                    ]),
+                ]);
             },
         },
         {

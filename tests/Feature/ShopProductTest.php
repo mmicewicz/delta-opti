@@ -1,9 +1,15 @@
 <?php
 
+use App\Enums\OrderStatus;
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Currency;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductStock;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the product page shows the product with its price in the buyer\'s currency and its stock', function () {
@@ -54,4 +60,24 @@ test('a product in an inactive category is not found', function () {
     $response = $this->get(route('products.show', [$product->defaultCategory, $product]));
 
     $response->assertNotFound();
+});
+
+test('the product page shows only the units the buyer can still add, less what carts and waiting orders reserve', function () {
+    $sessionId = Str::random(40);
+    $currency = Currency::factory()->default()->create();
+    $product = productForSale($currency);
+    ProductStock::factory()->create(['product_id' => $product->id, 'quantity' => 10]);
+    CartItem::factory()
+        ->for(Cart::factory()->create(['session_id' => $sessionId, 'currency_id' => $currency->id]))
+        ->create(['product_id' => $product->id, 'quantity' => 1]);
+    CartItem::factory()->for(Cart::factory())->create(['product_id' => $product->id, 'quantity' => 2]);
+    OrderItem::factory()
+        ->for(Order::factory()->status(OrderStatus::Paid))
+        ->create(['product_id' => $product->id, 'quantity' => 3]);
+
+    $response = $this
+        ->withCookie(config('session.cookie'), $sessionId)
+        ->get(route('products.show', [$product->defaultCategory, $product]));
+
+    $response->assertInertia(fn (Assert $page) => $page->where('product.stock', 4));
 });

@@ -1,6 +1,7 @@
 import type { ColumnDef } from '@tanstack/vue-table';
 import { MoreHorizontal } from '@lucide/vue';
 import { h } from 'vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -10,8 +11,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { formatMoney, MONEY_LOCALE } from '@/composables/useMoney';
 import { formatDateTime } from '@/lib/orders';
+import type { BadgeVariant } from '@/lib/orders';
 import { sortableHeader } from '@/lib/sorting';
-import type { CartListItem } from '@/types';
+import type { CartListItem, CartStatus } from '@/types';
 
 type ColumnActions = {
     onShow: (cart: CartListItem) => void;
@@ -19,6 +21,15 @@ type ColumnActions = {
 };
 
 const quantityFormatter = new Intl.NumberFormat(MONEY_LOCALE);
+
+const cartStatuses: Record<
+    CartStatus,
+    { label: string; variant: BadgeVariant }
+> = {
+    paid: { label: 'Paid', variant: 'default' },
+    reserving: { label: 'Reserving', variant: 'secondary' },
+    expired: { label: 'Expired', variant: 'outline' },
+};
 
 export function createColumns({
     onShow,
@@ -48,6 +59,26 @@ export function createColumns({
                     },
                     quantityFormatter.format(row.original.productsCount),
                 ),
+        },
+        {
+            accessorKey: 'status',
+            header: 'Status',
+            cell: ({ row }) => {
+                const { status, paidAt } = row.original;
+
+                return h(
+                    Badge,
+                    {
+                        variant: cartStatuses[status].variant,
+                        title:
+                            status === 'paid'
+                                ? `Paid ${formatDateTime(paidAt)}`
+                                : undefined,
+                        'data-test': 'cart-status',
+                    },
+                    () => cartStatuses[status].label,
+                );
+            },
         },
         {
             accessorKey: 'updatedAt',

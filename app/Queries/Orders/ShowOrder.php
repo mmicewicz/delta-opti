@@ -2,8 +2,10 @@
 
 namespace App\Queries\Orders;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderItemShipment;
 use Illuminate\Support\Collection;
 
 class ShowOrder
@@ -12,19 +14,27 @@ class ShowOrder
      * Get the full order with its items and totals, shaped for the order
      * details in the admin panel. Totals are summed from the copied item
      * amounts, so they stay as they were when the order was placed.
-     * Amounts are in the minor unit.
+     * Amounts are in the minor unit. Each item lists the places it was sent
+     * from once the order is fulfilled, and the order lists the statuses a
+     * worker may set by hand now.
      *
-     * @return array{id: int, number: string, status: string, statusLabel: string, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int|null, productName: string, productSku: string, taxRate: int, net: int, gross: int, quantity: int}>, createdAt: string|null}
+     * @return array{id: int, number: string, status: string, statusLabel: string, settableStatuses: list<string>, awaitsFulfilment: bool, fulfilledAt: string|null, firstName: string, lastName: string, email: string, phone: string, shippingAddress: string, shippingCity: string, shippingPostalCode: string, shippingCountry: string, billingName: string, billingCompany: string|null, billingTaxNumber: string|null, billingAddress: string, billingCity: string, billingPostalCode: string, billingCountry: string, paymentMethodName: string, carrierName: string, currencyCode: string, totalNet: int, totalGross: int, items: Collection<int, array{id: int, productId: int|null, productName: string, productSku: string, taxRate: int, net: int, gross: int, quantity: int, shipments: list<array{placeName: string, quantity: int}>}>, createdAt: string|null}
      */
     public function handle(Order $order): array
     {
-        $order->loadMissing('items');
+        $order->loadMissing('items.shipments');
 
         return [
             'id' => $order->id,
             'number' => $order->number,
             'status' => $order->status->value,
             'statusLabel' => $order->status->label(),
+            'settableStatuses' => array_map(
+                fn (OrderStatus $status): string => $status->value,
+                OrderStatus::settableByHand($order->fulfilled_at !== null),
+            ),
+            'awaitsFulfilment' => $order->awaitsFulfilment(),
+            'fulfilledAt' => $order->fulfilled_at?->toIso8601String(),
             'firstName' => $order->first_name,
             'lastName' => $order->last_name,
             'email' => $order->email,
@@ -55,6 +65,13 @@ class ShowOrder
                     'net' => $item->net,
                     'gross' => $item->gross,
                     'quantity' => $item->quantity,
+                    'shipments' => $item->shipments
+                        ->map(fn (OrderItemShipment $shipment): array => [
+                            'placeName' => $shipment->place_name,
+                            'quantity' => $shipment->quantity,
+                        ])
+                        ->values()
+                        ->all(),
                 ]),
             'createdAt' => $order->created_at?->toIso8601String(),
         ];

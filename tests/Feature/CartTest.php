@@ -109,3 +109,22 @@ test('carts can be deleted with their reserved products', function () {
     $this->assertDatabaseMissing('carts', ['id' => $item->cart_id]);
     $this->assertDatabaseMissing('cart_items', ['id' => $item->id]);
 });
+
+test('the carts listing tells paid carts from reserving and expired ones', function (string $state, string $status, bool $hasPaidAt) {
+    $user = User::factory()->create();
+    $cart = Cart::factory()->when($state !== 'reserving', fn ($factory) => $factory->{$state}())->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->get(route('admin.carts.index'));
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('carts.data.0.id', $cart->id)
+        ->where('carts.data.0.status', $status)
+        ->where('carts.data.0.paidAt', fn (?string $paidAt): bool => ($paidAt !== null) === $hasPaidAt)
+    );
+})->with([
+    'paid' => ['paid', 'paid', true],
+    'fresh' => ['reserving', 'reserving', false],
+    'expired' => ['expired', 'expired', false],
+]);

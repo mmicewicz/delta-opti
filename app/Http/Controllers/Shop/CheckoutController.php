@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Shop;
 
-use App\Helpers\OrderNumber;
+use App\Actions\Orders\PlaceOrder;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Shop\PlaceOrderRequest;
 use App\Queries\Carriers\ListActiveCarriers;
 use App\Queries\Carts\FindShopCart;
 use App\Queries\Carts\ShowShopCart;
@@ -46,12 +47,11 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Place the order from the buyer's cart and show the thank-you page.
-     * For now only the number the order will get is remembered; saving the
-     * order, its validation and the stock decrease come with the order
-     * action.
+     * Pay for the buyer's cart, make the order from it and show the
+     * thank-you page. The session gets a new id, so the paid cart stays
+     * with the order and the buyer's next product starts a new cart.
      */
-    public function store(Request $request, FindShopCart $findShopCart): RedirectResponse
+    public function store(PlaceOrderRequest $request, FindShopCart $findShopCart, PlaceOrder $placeOrder): RedirectResponse
     {
         $cart = $findShopCart->handle($request->session()->getId());
 
@@ -59,7 +59,10 @@ class CheckoutController extends Controller
             return to_route('cart.show');
         }
 
-        $request->session()->put(self::PLACED_ORDER_SESSION_KEY, OrderNumber::forOrderFromCart($cart));
+        $order = $placeOrder->handle($cart, $request->toData());
+
+        $request->session()->regenerate();
+        $request->session()->put(self::PLACED_ORDER_SESSION_KEY, $order->number);
 
         return to_route('checkout.thank-you');
     }

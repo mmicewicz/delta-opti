@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\OrderStatus;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Currency;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductStock;
@@ -54,7 +57,7 @@ test('the cart cannot hold more units than all places have in stock', function (
         ->withCookie(config('session.cookie'), $sessionId)
         ->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 4]);
 
-    $response->assertSessionHasErrors(['quantity' => 'Only 3 more units of this product are in stock.']);
+    $response->assertSessionHasErrors(['quantity' => 'Only 3 more units of this product are available.']);
     expect($item->refresh()->quantity)->toBe(2);
 });
 
@@ -64,7 +67,7 @@ test('a product out of stock cannot be added to the cart', function () {
 
     $response = $this->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1]);
 
-    $response->assertSessionHasErrors(['quantity' => 'There are no more units of this product in stock.']);
+    $response->assertSessionHasErrors(['quantity' => 'There are no more units of this product available.']);
     $this->assertDatabaseCount('carts', 0);
 });
 
@@ -122,4 +125,48 @@ test('the buyer cannot switch to an inactive currency', function () {
     $response = $this->post(route('currency.update'), ['currency_id' => $inactive->id]);
 
     $response->assertSessionHasErrors('currency_id')->assertSessionMissing(FindShopCurrency::SESSION_KEY);
+});
+
+test('units reserved in other fresh carts and in orders waiting for fulfilment cannot be added', function () {
+    $currency = Currency::factory()->default()->create();
+    $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
+    CartItem::factory()->for(Cart::factory())->create(['product_id' => $price->product_id, 'quantity' => 2]);
+    OrderItem::factory()
+        ->for(Order::factory()->status(OrderStatus::Paid))
+        ->create(['product_id' => $price->product_id, 'quantity' => 2]);
+
+    $response = $this->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 2]);
+
+    $response->assertSessionHasErrors(['quantity' => 'Only 1 more units of this product are available.']);
+});
+
+test('expired and paid carts, fulfilled and cancelled orders reserve no units', function () {
+    $currency = Currency::factory()->default()->create();
+    $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
+    Cart::withoutTouching(fn () => CartItem::factory()->for(Cart::factory()->expired())->create(['product_id' => $price->product_id, 'quantity' => 1]));
+    CartItem::factory()->for(Cart::factory()->paid())->create(['product_id' => $price->product_id, 'quantity' => 1]);
+    OrderItem::factory()->for(Order::factory()->fulfilled())->create(['product_id' => $price->product_id, 'quantity' => 1]);
+    OrderItem::factory()
+        ->for(Order::factory()->status(OrderStatus::Cancelled))
+        ->create(['product_id' => $price->product_id, 'quantity' => 1]);
+
+    $response = $this->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 5]);
+
+    $response->assertSessionHasNoErrors();
+});
+
+test('changing the cart renews its reservation', function () {
+    $sessionId = Str::random(40);
+    $currency = Currency::factory()->default()->create();
+    $cart = Cart::factory()->expired()->create(['session_id' => $sessionId, 'currency_id' => $currency->id]);
+    $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
+
+    $this
+        ->withCookie(config('session.cookie'), $sessionId)
+        ->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1]);
+
+    expect($cart->refresh()->isReserving())->toBeTrue();
 });

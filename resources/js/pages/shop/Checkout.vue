@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, useRemember } from '@inertiajs/vue3';
+import { Head, router, useForm, useRemember } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, ShoppingBag } from '@lucide/vue';
 import { computed, nextTick, reactive } from 'vue';
 import { toast } from 'vue-sonner';
@@ -317,7 +317,14 @@ function placeOrder(): void {
             validator.reset();
             progress.step = 'details';
         },
-        onError: () => {
+        onError: (errors) => {
+            if (errors.cart) {
+                toast.error(errors.cart);
+                router.visit(cart.url());
+
+                return;
+            }
+
             toast.error('The order could not be placed. Check your details.');
             goTo('details');
         },

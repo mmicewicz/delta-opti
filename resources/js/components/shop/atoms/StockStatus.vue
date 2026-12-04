@@ -17,8 +17,8 @@ defineProps<Props>();
             aria-hidden="true"
         />
         <template v-if="stock > 0">
-            In stock: {{ stock }} {{ stock === 1 ? 'unit' : 'units' }}
+            Available: {{ stock }} {{ stock === 1 ? 'unit' : 'units' }}
         </template>
-        <template v-else>Out of stock</template>
+        <template v-else>Not available</template>
     </p>
 </template>

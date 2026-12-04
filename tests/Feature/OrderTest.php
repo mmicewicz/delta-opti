@@ -149,7 +149,7 @@ test('guests cannot read order details', function () {
 
 test('the status of an order can be changed by hand', function () {
     $user = User::factory()->create();
-    $order = Order::factory()->create();
+    $order = Order::factory()->fulfilled()->create();
 
     $response = $this
         ->actingAs($user)
@@ -157,6 +157,30 @@ test('the status of an order can be changed by hand', function () {
 
     $response->assertRedirect();
     expect($order->refresh()->status)->toBe(OrderStatus::Delivered);
+});
+
+test('an order waiting for fulfilment cannot be marked fulfilled or delivered by hand', function (OrderStatus $status) {
+    $user = User::factory()->create();
+    $order = Order::factory()->status(OrderStatus::Paid)->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.orders.status.update', $order), ['status' => $status->value]);
+
+    $response->assertSessionHasErrors('status');
+    expect($order->refresh()->status)->toBe(OrderStatus::Paid);
+})->with([OrderStatus::Fulfilled, OrderStatus::Delivered]);
+
+test('a fulfilled order cannot go back to waiting by hand', function () {
+    $user = User::factory()->create();
+    $order = Order::factory()->fulfilled()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.orders.status.update', $order), ['status' => OrderStatus::Paid->value]);
+
+    $response->assertSessionHasErrors('status');
+    expect($order->refresh()->status)->toBe(OrderStatus::Fulfilled);
 });
 
 test('the status of an order must be one of the available statuses', function () {

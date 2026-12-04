@@ -65,6 +65,18 @@ class OrderFactory extends Factory
     }
 
     /**
+     * Indicate that a worker fulfilled the order, so it no longer reserves
+     * its products.
+     */
+    public function fulfilled(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => OrderStatus::Fulfilled,
+            'fulfilled_at' => now(),
+        ]);
+    }
+
+    /**
      * Indicate that the invoice is issued to a company.
      */
     public function forCompany(): static

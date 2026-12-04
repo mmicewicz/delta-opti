@@ -43,8 +43,9 @@ export type ShopProduct = {
 };
 
 /**
- * A product on its own shop page, with the units in stock across all
- * places.
+ * A product on its own shop page, with the units the buyer can still add
+ * to the cart: the stock across all places less what carts and orders
+ * waiting for fulfilment reserve.
  */
 export type ShopProductDetails = ShopProduct & {
     sku: string;
@@ -67,7 +68,8 @@ export type ShopSharedData = {
 
 /**
  * A product in the buyer's cart: the card data with the units in the
- * cart and the units in stock across all places.
+ * cart and the most units the cart may hold, apart from what other carts
+ * and orders reserve.
  */
 export type ShopCartItem = ShopProduct & {
     sku: string;

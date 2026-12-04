@@ -10,6 +10,7 @@ export const orderStatusVariants: Record<OrderStatus, BadgeVariant> = {
     ordered: 'outline',
     paid: 'secondary',
     processing: 'secondary',
+    fulfilled: 'default',
     delivered: 'default',
     cancelled: 'destructive',
 };

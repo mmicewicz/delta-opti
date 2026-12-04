@@ -180,6 +180,11 @@ const billingLines = computed(() =>
                                     v-for="status in statuses"
                                     :key="status.value"
                                     :value="status.value"
+                                    :disabled="
+                                        !order.settableStatuses.includes(
+                                            status.value,
+                                        )
+                                    "
                                 >
                                     {{ status.label }}
                                 </SelectItem>
@@ -246,6 +251,18 @@ const billingLines = computed(() =>
                             {{ order.carrierName }}
                         </p>
                     </section>
+                    <section class="space-y-1">
+                        <h3 class="font-medium">Fulfilment</h3>
+                        <p class="text-muted-foreground">
+                            {{
+                                order.fulfilledAt
+                                    ? `Fulfilled ${formatDateTime(order.fulfilledAt)}`
+                                    : order.awaitsFulfilment
+                                      ? 'Waiting; the products are reserved'
+                                      : 'Not fulfilled'
+                            }}
+                        </p>
+                    </section>
                 </div>
 
                 <Table>
@@ -269,6 +286,21 @@ const billingLines = computed(() =>
                                     class="font-mono text-xs text-muted-foreground"
                                 >
                                     {{ item.productSku }}
+                                </div>
+                                <div
+                                    v-if="item.shipments.length"
+                                    class="text-xs text-muted-foreground"
+                                    data-test="order-item-shipments"
+                                >
+                                    Sent from
+                                    {{
+                                        item.shipments
+                                            .map(
+                                                (shipment) =>
+                                                    `${shipment.placeName} (${quantityFormatter.format(shipment.quantity)})`,
+                                            )
+                                            .join(', ')
+                                    }}
                                 </div>
                             </TableCell>
                             <TableCell class="text-right tabular-nums">

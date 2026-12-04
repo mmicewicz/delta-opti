@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Shop\CheckoutController;
 use App\Models\Carrier;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Currency;
+use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\ProductPrice;
 use App\Models\ProductStock;
@@ -27,6 +29,38 @@ function cartWithProduct(int $quantity = 1, int $inStock = 5): array
     $item = CartItem::factory()->for($cart)->create(['product_id' => $price->product_id, 'quantity' => $quantity]);
 
     return [$sessionId, $item];
+}
+
+/**
+ * Get the details a buyer fills in at checkout, with an active carrier
+ * and payment method.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function checkoutDetails(array $overrides = []): array
+{
+    return [
+        'first_name' => 'Anna',
+        'last_name' => 'Kowalska',
+        'email' => 'anna@example.com',
+        'phone' => '123 456 789',
+        'shipping_address' => 'Polna 1',
+        'shipping_city' => 'Kraków',
+        'shipping_postal_code' => '30-001',
+        'shipping_country' => 'Poland',
+        'billing_is_company' => false,
+        'billing_name' => 'Anna Kowalska',
+        'billing_company' => null,
+        'billing_tax_number' => null,
+        'billing_address' => 'Polna 1',
+        'billing_city' => 'Kraków',
+        'billing_postal_code' => '30-001',
+        'billing_country' => 'Poland',
+        'carrier_id' => Carrier::factory()->create()->id,
+        'payment_method_id' => PaymentMethod::factory()->create()->id,
+        ...$overrides,
+    ];
 }
 
 test('the cart page lists the products in the buyer\'s cart with their stock', function () {
@@ -113,24 +147,65 @@ test('an empty cart cannot be checked out', function () {
     Currency::factory()->default()->create();
 
     $this->get(route('checkout.create'))->assertRedirect(route('cart.show'));
-    $this->post(route('checkout.store'))->assertRedirect(route('cart.show'));
+    $this->post(route('checkout.store'), checkoutDetails())->assertRedirect(route('cart.show'));
 });
 
-test('placing the order shows the thank-you page with the order number', function () {
-    [$sessionId, $item] = cartWithProduct();
+test('placing the order pays for the cart and makes a paid order from it, without touching the stock yet', function () {
+    [$sessionId, $item] = cartWithProduct(quantity: 2, inStock: 5);
+    $details = checkoutDetails();
     $orderNumber = str_replace('CART/', 'ORD/', $item->cart->number);
 
     $this->withCookie(config('session.cookie'), $sessionId)
-        ->post(route('checkout.store'))
+        ->post(route('checkout.store'), $details)
         ->assertRedirect(route('checkout.thank-you'))
         ->assertSessionHas(CheckoutController::PLACED_ORDER_SESSION_KEY, $orderNumber);
 
-    $this->withSession([CheckoutController::PLACED_ORDER_SESSION_KEY => $orderNumber])
+    expect($item->cart->refresh()->isPaid())->toBeTrue();
+    $order = Order::query()->sole();
+    expect($order->number)->toBe($orderNumber)
+        ->and($order->status)->toBe(OrderStatus::Paid)
+        ->and($order->email)->toBe($details['email'])
+        ->and($order->carrier_id)->toBe($details['carrier_id'])
+        ->and($order->items()->sole()->only(['product_id', 'quantity']))->toBe(['product_id' => $item->product_id, 'quantity' => 2])
+        ->and(ProductStock::query()->where('product_id', $item->product_id)->value('quantity'))->toBe(5);
+});
+
+test('the thank-you page shows the number of the placed order', function () {
+    $this->withSession([CheckoutController::PLACED_ORDER_SESSION_KEY => 'ORD/2026/12/0007'])
         ->get(route('checkout.thank-you'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('shop/ThankYou')
-            ->where('orderNumber', $orderNumber));
+            ->where('orderNumber', 'ORD/2026/12/0007'));
+});
+
+test('an expired cart cannot be paid when its units were reserved by someone else meanwhile', function () {
+    [$sessionId, $item] = cartWithProduct(quantity: 2, inStock: 3);
+    $item->cart->forceFill(['updated_at' => now()->subMinutes(config()->integer('shop.cart_reservation_minutes') + 1)])->saveQuietly();
+    CartItem::factory()->for(Cart::factory())->create(['product_id' => $item->product_id, 'quantity' => 2]);
+
+    $this->withCookie(config('session.cookie'), $sessionId)
+        ->post(route('checkout.store'), checkoutDetails())
+        ->assertSessionHasErrors('cart');
+
+    expect($item->cart->refresh()->isPaid())->toBeFalse();
+    $this->assertDatabaseCount('orders', 0);
+});
+
+test('placing the order requires the buyer\'s details and an active carrier and payment method', function () {
+    [$sessionId] = cartWithProduct();
+    $details = checkoutDetails([
+        'email' => 'not-an-email',
+        'carrier_id' => Carrier::factory()->inactive()->create()->id,
+        'payment_method_id' => PaymentMethod::factory()->inactive()->create()->id,
+    ]);
+    unset($details['first_name']);
+
+    $this->withCookie(config('session.cookie'), $sessionId)
+        ->post(route('checkout.store'), $details)
+        ->assertSessionHasErrors(['first_name', 'email', 'carrier_id', 'payment_method_id']);
+
+    $this->assertDatabaseCount('orders', 0);
 });
 
 test('the thank-you page needs a placed order', function () {
