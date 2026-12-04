@@ -18,7 +18,7 @@ class CategoryFactory extends Factory
      */
     public function definition(): array
     {
-        $name = Str::ucfirst(fake()->unique()->words(fake()->numberBetween(1, 2), true));
+        $name = rtrim(fake()->unique()->sentence(fake()->numberBetween(1, 2), false), '.');
 
         return [
             'name' => $name,

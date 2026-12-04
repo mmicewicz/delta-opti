@@ -47,8 +47,7 @@ const confirmDelete = () => {
                 <DialogDescription>
                     Are you sure you want to delete
                     <strong>{{ props.currency?.name }}</strong>
-                    ({{ props.currency?.code }})? This action cannot be
-                    undone.
+                    ({{ props.currency?.code }})? This action cannot be undone.
                 </DialogDescription>
             </DialogHeader>
 

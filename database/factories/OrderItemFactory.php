@@ -43,6 +43,6 @@ class OrderItemFactory extends Factory
      */
     private function price(array $attributes): ProductPrice
     {
-        return ProductPrice::query()->with('product')->findOrFail($attributes['product_price_id']);
+        return ProductPrice::query()->with('product')->whereKey($attributes['product_price_id'])->firstOrFail();
     }
 }

@@ -64,7 +64,10 @@ const columns = computed(() =>
             <CardHeader>
                 <CardTitle>Taxes</CardTitle>
                 <CardAction>
-                    <Button data-test="tax-add-button" @click="openCreateDialog">
+                    <Button
+                        data-test="tax-add-button"
+                        @click="openCreateDialog"
+                    >
                         <Plus /> Add tax
                     </Button>
                 </CardAction>

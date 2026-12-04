@@ -36,7 +36,7 @@ class ListOrders
         if ($sortBy === null) {
             $query->latest()->orderByDesc('id');
         } else {
-            $sortBy($query, $sort->direction)->orderBy('id', $sort->direction);
+            $sortBy($query, $sort)->orderBy('id', $sort->direction);
         }
 
         return $query
@@ -51,7 +51,7 @@ class ListOrders
                 'lastName' => $order->last_name,
                 'email' => $order->email,
                 'currencyCode' => $order->currency_code,
-                'totalGross' => (int) $order->total_gross,
+                'totalGross' => (int) $order->getAttribute('total_gross'),
                 'createdAt' => $order->created_at?->toIso8601String(),
             ]);
     }
@@ -60,22 +60,25 @@ class ListOrders
      * Get the columns the listing can be sorted by, keyed as the table
      * names them. Statuses sort in the order an order goes through them.
      *
-     * @return array<string, Closure(Builder<Order>, string): Builder<Order>>
+     * @return array<string, Closure(Builder<Order>, SortData): Builder<Order>>
      */
     private function sorts(): array
     {
-        $statusPositions = collect(OrderStatus::cases())
-            ->map(fn (OrderStatus $status, int $position): string => "when '{$status->value}' then {$position}")
-            ->implode(' ');
+        $statuses = OrderStatus::cases();
+        $statusPositions = implode(' ', array_fill(0, count($statuses), 'when ? then ?'));
+        $statusBindings = collect($statuses)
+            ->flatMap(fn (OrderStatus $status, int $position): array => [$status->value, $position])
+            ->all();
 
         return [
-            'number' => fn (Builder $query, string $direction) => $query->orderBy('number', $direction),
-            'createdAt' => fn (Builder $query, string $direction) => $query->orderBy('created_at', $direction),
-            'customer' => fn (Builder $query, string $direction) => $query->orderBy('last_name', $direction)->orderBy('first_name', $direction),
-            'status' => fn (Builder $query, string $direction) => $query->orderByRaw(
-                "case status {$statusPositions} end ".($direction === 'desc' ? 'desc' : 'asc'),
+            'number' => fn (Builder $query, SortData $sort) => $query->orderBy('number', $sort->direction),
+            'createdAt' => fn (Builder $query, SortData $sort) => $query->orderBy('created_at', $sort->direction),
+            'customer' => fn (Builder $query, SortData $sort) => $query->orderBy('last_name', $sort->direction)->orderBy('first_name', $sort->direction),
+            'status' => fn (Builder $query, SortData $sort) => $query->orderByRaw(
+                'case status '.$statusPositions.' end '.($sort->direction === 'desc' ? 'desc' : 'asc'),
+                $statusBindings,
             ),
-            'total' => fn (Builder $query, string $direction) => $query->orderBy('total_gross', $direction),
+            'total' => fn (Builder $query, SortData $sort) => $query->orderBy('total_gross', $sort->direction),
         ];
     }
 }
