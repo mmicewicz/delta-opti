@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentMethod;
 use App\Models\ProductPrice;
+use DateTime;
 use Illuminate\Database\Seeder;
 
 class OrderSeeder extends Seeder
@@ -16,7 +17,8 @@ class OrderSeeder extends Seeder
     /**
      * Seed 20 orders from the last 30 days, in random statuses, each with a
      * few products at their current price in the default currency. Stock is
-     * not decreased: these are sample data, not placed orders.
+     * not decreased: these are sample data, not placed orders. The dates are
+     * created in order, so the ids follow them as with real orders.
      */
     public function run(): void
     {
@@ -34,15 +36,20 @@ class OrderSeeder extends Seeder
             return;
         }
 
-        for ($index = 0; $index < 20; $index++) {
+        $dates = collect(range(1, 20))
+            ->map(fn (): DateTime => fake()->dateTimeBetween('-30 days'))
+            ->sort();
+
+        foreach ($dates as $createdAt) {
             $paymentMethod = $paymentMethods->isNotEmpty() ? $paymentMethods->random() : PaymentMethod::factory()->create();
             $carrier = $carriers->isNotEmpty() ? $carriers->random() : Carrier::factory()->create();
-            $createdAt = fake()->dateTimeBetween('-30 days');
 
             $order = Order::factory()
                 ->status(fake()->randomElement(OrderStatus::cases()))
                 ->when(fake()->boolean(30), fn ($factory) => $factory->forCompany())
                 ->create([
+                    'currency_id' => $currency->id,
+                    'currency_code' => $currency->code,
                     'payment_method_id' => $paymentMethod->id,
                     'payment_method_name' => $paymentMethod->name,
                     'carrier_id' => $carrier->id,

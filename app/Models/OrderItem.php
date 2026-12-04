@@ -10,18 +10,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * A product as it was ordered. Its name, SKU, VAT rate, amounts and
- * currency code are copied when the order is placed, so later changes to
- * the product or its prices leave the order as it was. The product, price
- * and currency references only trace the origin and become null when
- * those are deleted. Amounts are per unit, in the currency's minor unit.
+ * A product as it was ordered. Its name, SKU, VAT rate and amounts are
+ * copied when the order is placed, so later changes to the product or its
+ * prices leave the order as it was. The product and price references only
+ * trace the origin and become null when those are deleted. Amounts are per
+ * unit, in the minor unit of the order's currency.
  *
  * @property int $id
  * @property int $order_id
  * @property int|null $product_id
  * @property int|null $product_price_id
- * @property int|null $currency_id
- * @property string $currency_code
  * @property string $product_name
  * @property string $product_sku
  * @property int $tax_rate
@@ -35,8 +33,6 @@ use Illuminate\Support\Carbon;
     'order_id',
     'product_id',
     'product_price_id',
-    'currency_id',
-    'currency_code',
     'product_name',
     'product_sku',
     'tax_rate',
@@ -92,15 +88,5 @@ class OrderItem extends Model
     public function productPrice(): BelongsTo
     {
         return $this->belongsTo(ProductPrice::class);
-    }
-
-    /**
-     * Get the currency the item was ordered in, if it still exists.
-     *
-     * @return BelongsTo<Currency, $this>
-     */
-    public function currency(): BelongsTo
-    {
-        return $this->belongsTo(Currency::class);
     }
 }

@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\OrderStatus;
 use App\Models\Carrier;
+use App\Models\Currency;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -29,6 +30,8 @@ class OrderFactory extends Factory
 
         return [
             'status' => OrderStatus::Ordered,
+            'currency_id' => Currency::factory(),
+            'currency_code' => fn (array $attributes): string => (string) Currency::query()->whereKey($attributes['currency_id'])->value('code'),
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => fake()->safeEmail(),

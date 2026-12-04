@@ -72,22 +72,17 @@ export function createColumns({
         {
             id: 'total',
             header: () => h('div', { class: 'text-right' }, 'Total'),
-            cell: ({ row }) => {
-                const { currencyCode, totalGross } = row.original;
-
-                return h(
+            cell: ({ row }) =>
+                h(
                     'div',
                     {
-                        class: [
-                            'text-right whitespace-nowrap tabular-nums',
-                            currencyCode
-                                ? 'font-medium'
-                                : 'text-muted-foreground',
-                        ],
+                        class: 'text-right font-medium whitespace-nowrap tabular-nums',
                     },
-                    currencyCode ? formatMoney(totalGross, currencyCode) : '—',
-                );
-            },
+                    formatMoney(
+                        row.original.totalGross,
+                        row.original.currencyCode,
+                    ),
+                ),
         },
         {
             id: 'actions',

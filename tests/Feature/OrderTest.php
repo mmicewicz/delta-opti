@@ -10,7 +10,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 test('the orders index page lists orders with their total and the statuses to choose from', function () {
     $user = User::factory()->create();
     $order = Order::factory()->status(OrderStatus::Paid)->create();
-    $price = ProductPrice::factory()->create(['net' => 1000, 'gross' => 1230, 'tax_rate' => 23]);
+    $price = ProductPrice::factory()->create(['currency_id' => $order->currency_id, 'net' => 1000, 'gross' => 1230, 'tax_rate' => 23]);
     OrderItem::factory()->for($order)->create(['product_price_id' => $price->id, 'quantity' => 3]);
 
     $response = $this
@@ -21,7 +21,7 @@ test('the orders index page lists orders with their total and the statuses to ch
         ->component('admin/orders/Index')
         ->where('orders.data.0.id', $order->id)
         ->where('orders.data.0.status', OrderStatus::Paid->value)
-        ->where('orders.data.0.currencyCode', $price->currency->code)
+        ->where('orders.data.0.currencyCode', $order->currency_code)
         ->where('orders.data.0.totalGross', 3690)
         ->missing('orders.data.0.items')
         ->has('statuses', count(OrderStatus::cases()))
@@ -55,7 +55,7 @@ test('orders can be searched by buyer name or email', function (string $search) 
 test('the order details keep the products, prices and totals it was placed with after the product changes or is deleted', function () {
     $user = User::factory()->create();
     $order = Order::factory()->forCompany()->create();
-    $price = ProductPrice::factory()->create(['net' => 1000, 'gross' => 1230, 'tax_rate' => 23]);
+    $price = ProductPrice::factory()->create(['currency_id' => $order->currency_id, 'net' => 1000, 'gross' => 1230, 'tax_rate' => 23]);
     $item = OrderItem::factory()->for($order)->create(['product_price_id' => $price->id, 'quantity' => 3]);
     $productName = $item->product_name;
     $price->product->update(['name' => 'Renamed product']);
@@ -73,6 +73,7 @@ test('the order details keep the products, prices and totals it was placed with 
 
     $response
         ->assertOk()
+        ->assertJsonPath('currencyCode', $order->currency_code)
         ->assertJsonPath('billingCompany', $order->billing_company)
         ->assertJsonPath('items.0.productId', null)
         ->assertJsonPath('items.0.productName', $productName)

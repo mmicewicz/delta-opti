@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Queries\Carts;
+namespace App\Helpers;
 
 use App\Models\Cart;
 use App\Models\CartItem;
