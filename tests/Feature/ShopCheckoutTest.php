@@ -201,7 +201,7 @@ test('the thank-you page shows the number of the placed order', function () {
 
 test('an expired cart cannot be paid when its units were reserved by someone else meanwhile', function () {
     [$sessionId, $item] = cartWithProduct(quantity: 2, inStock: 3);
-    $item->cart->forceFill(['updated_at' => now()->subMinutes(config()->integer('shop.cart_reservation_minutes') + 1)])->saveQuietly();
+    $item->cart->forceFill(['created_at' => now()->subMinutes(config()->integer('shop.cart_reservation_minutes') + 1)])->saveQuietly();
     CartItem::factory()->for(Cart::factory())->create(['product_id' => $item->product_id, 'quantity' => 2]);
 
     $this->withCookie(config('session.cookie'), $sessionId)

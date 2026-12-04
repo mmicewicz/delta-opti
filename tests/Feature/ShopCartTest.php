@@ -145,7 +145,7 @@ test('expired and paid carts, fulfilled and cancelled orders reserve no units', 
     $currency = Currency::factory()->default()->create();
     $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
     ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
-    Cart::withoutTouching(fn () => CartItem::factory()->for(Cart::factory()->expired())->create(['product_id' => $price->product_id, 'quantity' => 1]));
+    CartItem::factory()->for(Cart::factory()->expired())->create(['product_id' => $price->product_id, 'quantity' => 1]);
     CartItem::factory()->for(Cart::factory()->paid())->create(['product_id' => $price->product_id, 'quantity' => 1]);
     OrderItem::factory()->for(Order::factory()->fulfilled())->create(['product_id' => $price->product_id, 'quantity' => 1]);
     OrderItem::factory()
@@ -157,7 +157,7 @@ test('expired and paid carts, fulfilled and cancelled orders reserve no units', 
     $response->assertSessionHasNoErrors();
 });
 
-test('changing the cart renews its reservation', function () {
+test('changing the cart does not renew its reservation', function () {
     $sessionId = Str::random(40);
     $currency = Currency::factory()->default()->create();
     $cart = Cart::factory()->expired()->create(['session_id' => $sessionId, 'currency_id' => $currency->id]);
@@ -166,7 +166,21 @@ test('changing the cart renews its reservation', function () {
 
     $this
         ->withCookie(config('session.cookie'), $sessionId)
-        ->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1]);
+        ->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1])
+        ->assertSessionHasNoErrors();
 
-    expect($cart->refresh()->isReserving())->toBeTrue();
+    expect($cart->refresh()->isReserving())->toBeFalse()
+        ->and($cart->items()->sole()->quantity)->toBe(1);
+});
+
+test('one address can change carts only a limited number of times a minute', function () {
+    config(['shop.cart_changes_per_minute' => 2]);
+    $currency = Currency::factory()->default()->create();
+    $price = ProductPrice::factory()->create(['currency_id' => $currency->id]);
+    ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
+    $addOne = fn () => $this->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1]);
+
+    $addOne()->assertRedirect();
+    $addOne()->assertRedirect();
+    $addOne()->assertTooManyRequests();
 });

@@ -36,13 +36,13 @@ class CartFactory extends Factory
     }
 
     /**
-     * Indicate that the cart was last changed before the reservation time,
+     * Indicate that the cart was created before the reservation time,
      * so it no longer reserves its products.
      */
     public function expired(): static
     {
         return $this->state(fn (array $attributes) => [
-            'updated_at' => now()->subMinutes(config()->integer('shop.cart_reservation_minutes') + 1),
+            'created_at' => now()->subMinutes(config()->integer('shop.cart_reservation_minutes') + 1),
         ]);
     }
 }

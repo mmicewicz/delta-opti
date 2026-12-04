@@ -132,7 +132,7 @@ test('the products listing counts the units reserved in carts and in orders wait
     $user = User::factory()->create();
     $product = Product::factory()->create();
     CartItem::factory()->create(['product_id' => $product->id, 'quantity' => 2]);
-    Cart::withoutTouching(fn () => CartItem::factory()->for(Cart::factory()->expired())->create(['product_id' => $product->id, 'quantity' => 5]));
+    CartItem::factory()->for(Cart::factory()->expired())->create(['product_id' => $product->id, 'quantity' => 5]);
     OrderItem::factory()->for(Order::factory()->status(OrderStatus::Paid))->create(['product_id' => $product->id, 'quantity' => 3]);
     OrderItem::factory()->for(Order::factory()->fulfilled())->create(['product_id' => $product->id, 'quantity' => 5]);
 

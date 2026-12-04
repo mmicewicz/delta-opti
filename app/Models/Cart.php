@@ -89,15 +89,16 @@ class Cart extends Model
 
     /**
      * Determine whether the cart still reserves its products: it is not
-     * paid and was changed within the reservation time.
+     * paid and was created within the reservation time. Changing the cart
+     * does not renew the reservation, so a cart cannot hold stock forever.
      */
     public function isReserving(): bool
     {
-        return ! $this->isPaid() && $this->updated_at?->gte(self::reservedSince()) === true;
+        return ! $this->isPaid() && $this->created_at?->gte(self::reservedSince()) === true;
     }
 
     /**
-     * Get the moment a cart must have been changed after to still reserve
+     * Get the moment a cart must have been created after to still reserve
      * its products.
      */
     public static function reservedSince(): CarbonInterface
@@ -113,6 +114,6 @@ class Cart extends Model
     #[Scope]
     protected function reserving(Builder $query): void
     {
-        $query->whereNull('paid_at')->where('updated_at', '>=', self::reservedSince());
+        $query->whereNull('paid_at')->where('created_at', '>=', self::reservedSince());
     }
 }

@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +27,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Limit how often one address may change carts and place orders, so
+     * scripts cannot reserve the whole stock through many carts.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('cart', fn (Request $request): Limit => Limit::perMinute(
+            config()->integer('shop.cart_changes_per_minute'),
+        )->by($request->ip()));
     }
 
     /**
