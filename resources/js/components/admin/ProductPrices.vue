@@ -94,10 +94,6 @@ const selectCurrency = (value: unknown) => {
     selectedCurrencyId.value = String(value);
 };
 
-/**
- * The server expects whole amounts in grosze. An amount that does not
- * parse is sent as typed, so validation can report it.
- */
 const toRequestAmount = (value: string): string => {
     const minorUnits = parseAmountToMinor(value);
 
@@ -154,10 +150,6 @@ const rateLabel = computed(() => {
     return `1 ${selectedPrice.value.currency.code} = ${rateFormatter.format(rate)} ${defaultPrice.currency.code}, NBP ${exchange.exchangeRates.value?.date ?? ''}`;
 });
 
-/**
- * What the selected foreign price is worth in the default currency at the
- * NBP rate, e.g. "≈ 545,14 zł net / 670,52 zł gross".
- */
 const defaultCurrencyValue = computed(() => {
     const price = selectedPrice.value;
 

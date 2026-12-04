@@ -22,12 +22,7 @@ type Props = {
     columns: ColumnDef<TData, TValue>[];
     data: TData[];
     emptyMessage?: string;
-    /** Called when a row is clicked anywhere outside its own controls. */
     onRowClick?: (row: TData) => void;
-    /**
-     * The sorting of a listing sorted on the server. When given, the table
-     * does not sort the rows itself and reports a new sorting instead.
-     */
     sorting?: SortingState;
 };
 

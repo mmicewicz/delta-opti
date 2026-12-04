@@ -17,10 +17,6 @@ const options = computed(() =>
     })),
 );
 
-/**
- * Prices switch at once in the page; the choice is saved in the
- * background so it is kept on the next visit.
- */
 const selectedCurrencyId = computed({
     get: () => preferences.currency.value?.id,
     set: (currencyId) => {

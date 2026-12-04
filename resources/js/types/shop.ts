@@ -64,3 +64,54 @@ export type ShopSharedData = {
     purchaseType: PurchaseType;
     cartItemsCount: number;
 };
+
+/**
+ * A product in the buyer's cart: the card data with the units in the
+ * cart and the units in stock across all places.
+ */
+export type ShopCartItem = ShopProduct & {
+    sku: string;
+    quantity: number;
+    stock: number;
+};
+
+/**
+ * An active carrier or payment method the buyer can choose at checkout.
+ */
+export type CheckoutOption = {
+    id: number;
+    name: string;
+    logoUrl: string;
+};
+
+/**
+ * What the buyer fills in at checkout. The fields are named after the
+ * order columns; with the invoice to the shipping address, the invoice
+ * fields are copied from it when the order is placed.
+ */
+export type CheckoutForm = {
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    shipping_address: string;
+    shipping_city: string;
+    shipping_postal_code: string;
+    shipping_country: string;
+    billing_same_as_shipping: boolean;
+    billing_is_company: boolean;
+    billing_name: string;
+    billing_company: string;
+    billing_tax_number: string;
+    billing_address: string;
+    billing_city: string;
+    billing_postal_code: string;
+    billing_country: string;
+    carrier_id: number | null;
+    payment_method_id: number | null;
+};
+
+/**
+ * The steps from the cart to the placed order.
+ */
+export type CheckoutStep = 'cart' | 'details' | 'delivery' | 'payment';

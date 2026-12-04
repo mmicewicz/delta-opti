@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { ShoppingBag } from '@lucide/vue';
 import { computed } from 'vue';
+import { show } from '@/routes/cart';
 
 type Props = {
     count: number;
@@ -14,9 +16,15 @@ const label = computed(() =>
 </script>
 
 <template>
-    <span
-        class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white"
-        role="status"
+    <component
+        :is="count > 0 ? Link : 'span'"
+        :href="count > 0 ? show.url() : undefined"
+        class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white transition-colors"
+        :class="{
+            'hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:outline-none':
+                count > 0,
+        }"
+        :role="count > 0 ? undefined : 'status'"
         :aria-label="label"
         :title="label"
     >
@@ -27,5 +35,5 @@ const label = computed(() =>
         >
             {{ count > 99 ? '99+' : count }}
         </span>
-    </span>
+    </component>
 </template>
