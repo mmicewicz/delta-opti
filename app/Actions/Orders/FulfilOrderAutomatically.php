@@ -42,59 +42,57 @@ class FulfilOrderAutomatically
             ->groupBy('product_id')
             ->map(fn (Collection $stocks): Collection => $stocks->pluck('quantity', 'place_id'));
 
-        $shipments = [];
+        $shipments = $items->map(fn (OrderItem $item): ?array => $this->shipmentsFor(
+            $item,
+            $stocksByProduct->get($item->product_id, collect()),
+            $defaultPlaceId,
+        ));
 
-        foreach ($items as $item) {
-            /** @var OrderItem $item */
-            /** @var Collection<int, int> $stocks */
-            $stocks = $stocksByProduct->get($item->product_id, collect());
-            $plan = $this->plan($item->quantity, $stocks, $defaultPlaceId);
-
-            if ($plan === null) {
-                return false;
-            }
-
-            foreach ($plan as $placeId => $quantity) {
-                $shipments[] = new OrderShipmentData(orderItemId: $item->id, placeId: $placeId, quantity: $quantity);
-                $stocks->put($placeId, $stocks->get($placeId) - $quantity);
-            }
+        if ($shipments->containsStrict(null)) {
+            return false;
         }
 
-        $this->fulfilOrder->handle($order, $shipments);
+        /** @var list<OrderShipmentData> $allShipments */
+        $allShipments = $shipments->collapse()->all();
+
+        $this->fulfilOrder->handle($order, $allShipments);
 
         return true;
     }
 
     /**
-     * Split the units ordered between the places holding the product: the
-     * default place first, then the others from the one holding the most
-     * (the lower id first when two hold the same). Null when they hold too
-     * few units together.
+     * Split the units of an ordered product between the places holding it:
+     * the default place first, then the others from the one holding the
+     * most (the lower id first when two hold the same). An order holds
+     * every product once, so each item has the whole stock to itself.
+     * Null when the places hold too few units together.
      *
      * @param  Collection<int, int>  $stocks  the units each place holds, keyed by place id.
-     * @return array<int, int>|null the units to send, keyed by place id.
+     * @return list<OrderShipmentData>|null
      */
-    private function plan(int $quantity, Collection $stocks, ?int $defaultPlaceId): ?array
+    private function shipmentsFor(OrderItem $item, Collection $stocks, ?int $defaultPlaceId): ?array
     {
         $places = $stocks
-            ->filter(fn (int $inPlace): bool => $inPlace > 0)
             ->map(fn (int $inPlace, int $placeId): array => ['placeId' => $placeId, 'quantity' => $inPlace])
-            ->sort(fn (array $a, array $b): int => [$b['placeId'] === $defaultPlaceId, $b['quantity'], $a['placeId']]
-                <=> [$a['placeId'] === $defaultPlaceId, $a['quantity'], $b['placeId']]);
+            ->sortBy([
+                fn (array $a, array $b): int => ($b['placeId'] === $defaultPlaceId) <=> ($a['placeId'] === $defaultPlaceId),
+                ['quantity', 'desc'],
+                ['placeId', 'asc'],
+            ]);
 
-        $plan = [];
-        $remaining = $quantity;
+        $shipments = [];
+        $remaining = $item->quantity;
 
         foreach ($places as $place) {
             if ($remaining === 0) {
                 break;
             }
 
-            $take = min($remaining, $place['quantity']);
-            $plan[$place['placeId']] = $take;
-            $remaining -= $take;
+            $quantity = min($remaining, $place['quantity']);
+            $shipments[] = new OrderShipmentData(orderItemId: $item->id, placeId: $place['placeId'], quantity: $quantity);
+            $remaining -= $quantity;
         }
 
-        return $remaining === 0 ? $plan : null;
+        return $remaining === 0 ? $shipments : null;
     }
 }
