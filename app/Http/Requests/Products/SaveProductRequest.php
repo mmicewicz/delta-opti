@@ -6,8 +6,8 @@ use App\Data\ProductData;
 use App\Data\ProductPriceData;
 use App\Data\ProductStockData;
 use App\Models\Product;
-use App\Models\ProductPrice;
 use App\Models\Tax;
+use App\Services\PricingService;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -227,13 +227,7 @@ class SaveProductRequest extends FormRequest
                 continue;
             }
 
-            $net = (int) $price['net'];
-            $gross = (int) $price['gross'];
-
-            $matches = ProductPrice::grossFromNet($net, $taxRate) === $gross
-                || ProductPrice::netFromGross($gross, $taxRate) === $net;
-
-            if (! $matches) {
+            if (! app(PricingService::class)->amountsMatch((int) $price['net'], (int) $price['gross'], $taxRate)) {
                 $validator->errors()->add(
                     "prices.{$index}.gross",
                     __('The gross price does not match the net price and the VAT rate.'),
