@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Queries\ExchangeRates\ListNbpExchangeRates;
+use App\Services\NbpExchangeRateService;
 use Illuminate\Http\JsonResponse;
 
 class ExchangeRateController extends Controller
@@ -11,9 +11,9 @@ class ExchangeRateController extends Controller
      * Return the latest NBP exchange rates, used by the product form to
      * calculate prices in other currencies.
      */
-    public function __invoke(ListNbpExchangeRates $listNbpExchangeRates): JsonResponse
+    public function __invoke(NbpExchangeRateService $nbpExchangeRateService): JsonResponse
     {
-        $exchangeRates = $listNbpExchangeRates->handle();
+        $exchangeRates = $nbpExchangeRateService->latestRates();
 
         if ($exchangeRates === null) {
             return response()->json(['message' => __('The NBP exchange rates are unavailable.')], 503);

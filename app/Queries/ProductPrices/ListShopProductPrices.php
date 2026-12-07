@@ -4,7 +4,7 @@ namespace App\Queries\ProductPrices;
 
 use App\Models\ProductPrice;
 use App\Queries\Currencies\ListActiveCurrencies;
-use App\Queries\ExchangeRates\ListNbpExchangeRates;
+use App\Services\NbpExchangeRateService;
 use Illuminate\Support\Collection;
 
 class ListShopProductPrices
@@ -20,7 +20,7 @@ class ListShopProductPrices
     public function __construct(
         private readonly ListCurrentProductPrices $listCurrentProductPrices,
         private readonly ListActiveCurrencies $listActiveCurrencies,
-        private readonly ListNbpExchangeRates $listNbpExchangeRates,
+        private readonly NbpExchangeRateService $nbpExchangeRateService,
     ) {}
 
     /**
@@ -100,7 +100,7 @@ class ListShopProductPrices
      */
     private function rateBetween(string $fromCode, string $toCode): ?float
     {
-        $this->rates ??= $this->listNbpExchangeRates->handle()['rates'] ?? [];
+        $this->rates ??= $this->nbpExchangeRateService->latestRates()['rates'] ?? [];
 
         $from = $this->rates[$fromCode] ?? null;
         $to = $this->rates[$toCode] ?? null;
