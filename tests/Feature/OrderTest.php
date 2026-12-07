@@ -3,7 +3,9 @@
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderItemShipment;
 use App\Models\ProductPrice;
+use App\Models\ProductStock;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -183,6 +185,51 @@ test('a fulfilled order cannot go back to waiting by hand', function () {
     $response->assertSessionHasErrors('status');
     expect($order->refresh()->status)->toBe(OrderStatus::Fulfilled);
 });
+
+test('an order set to paid by hand is fulfilled automatically', function () {
+    $user = User::factory()->create();
+    $item = OrderItem::factory()->for(Order::factory()->status(OrderStatus::Ordered))->create(['quantity' => 3]);
+    $stock = ProductStock::factory()->create(['product_id' => $item->product_id, 'quantity' => 5]);
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.orders.status.update', $item->order), ['status' => OrderStatus::Paid->value]);
+
+    $response->assertRedirect()->assertSessionHasNoErrors();
+    expect($item->order->refresh()->status)->toBe(OrderStatus::Fulfilled)
+        ->and($item->shipments()->sole()->only(['place_id', 'quantity']))->toBe(['place_id' => $stock->place_id, 'quantity' => 3])
+        ->and($stock->refresh()->quantity)->toBe(2);
+});
+
+test('cancelling a fulfilled order puts the sent units back into the places they were sent from', function () {
+    $user = User::factory()->create();
+    $item = OrderItem::factory()->for(Order::factory()->fulfilled())->create(['quantity' => 3]);
+    $first = ProductStock::factory()->create(['product_id' => $item->product_id, 'quantity' => 2]);
+    $second = ProductStock::factory()->create(['product_id' => $item->product_id, 'quantity' => 5]);
+    OrderItemShipment::factory()->for($item)->create(['place_id' => $first->place_id, 'quantity' => 2]);
+    OrderItemShipment::factory()->for($item)->create(['place_id' => $second->place_id, 'quantity' => 1]);
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.orders.status.update', $item->order), ['status' => OrderStatus::Cancelled->value]);
+
+    $response->assertRedirect()->assertSessionHasNoErrors();
+    expect($item->order->refresh()->status)->toBe(OrderStatus::Cancelled)
+        ->and($first->refresh()->quantity)->toBe(2)
+        ->and($second->refresh()->quantity)->toBe(5);
+});
+
+test('a cancelled order cannot get another status, so its units are not given back twice', function (OrderStatus $status) {
+    $user = User::factory()->create();
+    $order = Order::factory()->fulfilled()->create(['status' => OrderStatus::Cancelled]);
+
+    $response = $this
+        ->actingAs($user)
+        ->patch(route('admin.orders.status.update', $order), ['status' => $status->value]);
+
+    $response->assertSessionHasErrors('status');
+    expect($order->refresh()->status)->toBe(OrderStatus::Cancelled);
+})->with([OrderStatus::Fulfilled, OrderStatus::Delivered]);
 
 test('the status of an order must be one of the available statuses', function () {
     $user = User::factory()->create();

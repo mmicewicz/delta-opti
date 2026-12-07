@@ -7,7 +7,6 @@ use App\Models\OrderItem;
 use App\Models\Place;
 use App\Models\Product;
 use App\Models\ProductStock;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Create places holding a product, one per entry: whether the place is
@@ -43,7 +42,7 @@ test('the order is sent from the places chosen automatically', function (array $
     $item = OrderItem::factory()->for(Order::factory()->status(OrderStatus::Paid))->create(['quantity' => $ordered]);
     $stocks = stocksInPlaces($item->product, $places);
 
-    $fulfilled = DB::transaction(fn (): bool => app(FulfilOrderAutomatically::class)->handle($item->order));
+    $fulfilled = app(FulfilOrderAutomatically::class)->handle($item->order);
 
     expect($fulfilled)->toBeTrue()
         ->and(unitsSentFrom($item, $stocks))->toBe($expected)
@@ -64,7 +63,7 @@ test('the order is left for a worker when the places together hold too few units
     $item = OrderItem::factory()->for(Order::factory()->status(OrderStatus::Paid))->create(['quantity' => 8]);
     $stocks = stocksInPlaces($item->product, [[true, 3], [false, 4]]);
 
-    $fulfilled = DB::transaction(fn (): bool => app(FulfilOrderAutomatically::class)->handle($item->order));
+    $fulfilled = app(FulfilOrderAutomatically::class)->handle($item->order);
 
     expect($fulfilled)->toBeFalse()
         ->and($item->shipments()->count())->toBe(0)
@@ -84,7 +83,7 @@ test('every product of the order is split between the places on its own', functi
     ProductStock::factory()->create(['product_id' => $second->product_id, 'place_id' => $default->id, 'quantity' => 1]);
     ProductStock::factory()->create(['product_id' => $second->product_id, 'place_id' => $other->id, 'quantity' => 5]);
 
-    DB::transaction(fn (): bool => app(FulfilOrderAutomatically::class)->handle($order));
+    app(FulfilOrderAutomatically::class)->handle($order);
 
     expect($first->shipments()->pluck('quantity', 'place_id')->all())->toEqual([$default->id => 3])
         ->and($second->shipments()->pluck('quantity', 'place_id')->all())->toEqual([$default->id => 1, $other->id => 2]);

@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use App\Helpers\OrderNumber;
+use App\Observers\OrderObserver;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +26,8 @@ use Illuminate\Support\Carbon;
  * A paid order is fulfilled automatically, the places its products are
  * sent from chosen by FulfilOrderAutomatically; only when the places hold
  * too few units does it wait for a worker. Until it is fulfilled the order
- * reserves its products; the stock goes down with the fulfilment.
+ * reserves its products; the stock goes down with the fulfilment. A
+ * cancelled order gives its units back (see OrderObserver).
  *
  * @property int $id
  * @property string $number
@@ -81,6 +84,7 @@ use Illuminate\Support\Carbon;
     'paid_at',
     'fulfilled_at',
 ])]
+#[ObservedBy(OrderObserver::class)]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */

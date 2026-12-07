@@ -31,7 +31,7 @@ class ShowOrder
             'statusLabel' => $order->status->label(),
             'settableStatuses' => array_map(
                 fn (OrderStatus $status): string => $status->value,
-                OrderStatus::settableByHand($order->fulfilled_at !== null),
+                OrderStatus::settableByHand($order->status, $order->fulfilled_at !== null),
             ),
             'awaitsFulfilment' => $order->awaitsFulfilment(),
             'paidAt' => $order->paid_at?->toIso8601String(),

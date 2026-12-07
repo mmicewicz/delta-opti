@@ -24,7 +24,7 @@ class UpdateOrderStatusRequest extends FormRequest
         $order = $this->route('order');
 
         return [
-            'status' => ['required', Rule::enum(OrderStatus::class)->only(OrderStatus::settableByHand($order->fulfilled_at !== null))],
+            'status' => ['required', Rule::enum(OrderStatus::class)->only(OrderStatus::settableByHand($order->status, $order->fulfilled_at !== null))],
         ];
     }
 
