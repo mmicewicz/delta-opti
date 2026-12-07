@@ -10,7 +10,7 @@ class ListPlaces
     /**
      * Get all places ordered by name, shaped for the admin listing.
      *
-     * @return Collection<int, array{id: int, name: string, address: string, city: string, postalCode: string, country: string, phone: string|null, email: string|null}>
+     * @return Collection<int, array{id: int, name: string, address: string, city: string, postalCode: string, country: string, phone: string|null, email: string|null, isDefault: bool}>
      */
     public function handle(): Collection
     {
@@ -26,6 +26,7 @@ class ListPlaces
                 'country' => $place->country,
                 'phone' => $place->phone,
                 'email' => $place->email,
+                'isDefault' => $place->is_default,
             ]);
     }
 }

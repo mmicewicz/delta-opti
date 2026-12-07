@@ -8,11 +8,14 @@ use Illuminate\Database\Seeder;
 class PlaceSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Seed the Warsaw and Kraków places. Warsaw becomes the default place,
+     * the one orders take their units from first, unless another place is
+     * the default already; this also holds when the places were seeded
+     * before the default place existed.
      */
     public function run(): void
     {
-        Place::firstOrCreate(
+        $warsaw = Place::firstOrCreate(
             ['name' => 'Magazyn Warszawa'],
             [
                 'address' => 'ul. Marszałkowska 100',
@@ -35,5 +38,9 @@ class PlaceSeeder extends Seeder
                 'email' => 'krakow@example.com',
             ]
         );
+
+        if (! Place::query()->where('is_default', true)->exists()) {
+            $warsaw->update(['is_default' => true]);
+        }
     }
 }

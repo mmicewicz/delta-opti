@@ -35,6 +35,7 @@ export type Place = {
     country: string;
     phone: string | null;
     email: string | null;
+    isDefault: boolean;
 };
 
 export type PaymentMethod = {
