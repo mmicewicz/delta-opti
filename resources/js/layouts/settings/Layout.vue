@@ -8,9 +8,6 @@ import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-// The Teams feature is currently disabled. Restore this import and the nav
-// item below to re-enable it.
-// import { index as teams } from '@/routes/teams';
 import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
@@ -22,10 +19,6 @@ const sidebarNavItems: NavItem[] = [
         title: 'Security',
         href: editSecurity(),
     },
-    // {
-    //     title: 'Teams',
-    //     href: teams(),
-    // },
     {
         title: 'Appearance',
         href: editAppearance(),

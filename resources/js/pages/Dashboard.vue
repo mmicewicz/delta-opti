@@ -1,17 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-// The Teams feature is currently disabled. To re-enable it, move
-// resources/js/disabled/teams/PendingInvitationsModal.vue back to
-// resources/js/components/, then restore this import and the
-// <PendingInvitationsModal /> usage below.
-// import PendingInvitationsModal from '@/components/PendingInvitationsModal.vue';
 import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
 import { dashboard } from '@/routes';
-import type { DashboardInvitation } from '@/types';
-
-defineProps<{
-    pendingInvitations?: DashboardInvitation[];
-}>();
 
 defineOptions({
     layout: () => ({
@@ -27,13 +17,6 @@ defineOptions({
 
 <template>
     <Head title="Dashboard" />
-
-    <!--
-    <PendingInvitationsModal
-        v-if="pendingInvitations && pendingInvitations.length > 0"
-        :invitations="pendingInvitations"
-    />
-    -->
 
     <div
         class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"

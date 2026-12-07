@@ -169,10 +169,6 @@ return [
             'confirmPassword' => true,
             // 'window' => 0
         ]),
-        // Passkeys are currently disabled. Uncomment to re-enable them.
-        // Features::passkeys([
-        //     'confirmPassword' => true,
-        // ]),
     ],
 
 ];

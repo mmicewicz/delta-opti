@@ -15,8 +15,6 @@ test('security page is displayed', function () {
 
     $user = User::factory()->create();
 
-    // Passkeys are currently disabled (see config/fortify.php). When they
-    // are re-enabled, expect canManagePasskeys to be true again.
     $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('security.edit'))

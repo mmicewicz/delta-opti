@@ -13,10 +13,6 @@ import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
-// The Teams feature is currently disabled. Restore this import and the
-// <TeamSwitcher /> usage below to re-enable it (see
-// resources/js/disabled/teams/TeamSwitcher.vue).
-// import TeamSwitcher from '@/components/TeamSwitcher.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -291,8 +287,6 @@ const rightNavItems: NavItem[] = [
                             <UserMenuContent :user="auth.user" />
                         </DropdownMenuContent>
                     </DropdownMenu>
-
-                    <!-- <TeamSwitcher :in-header="true" /> -->
                 </div>
             </div>
         </div>
