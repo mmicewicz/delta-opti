@@ -133,3 +133,44 @@ test('places can be deleted', function () {
         'id' => $place->id,
     ]);
 });
+
+test('a new default place takes the role over from the previous one', function () {
+    $user = User::factory()->create();
+    $previousDefault = Place::factory()->default()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->post(route('admin.places.store'), [
+            ...Place::factory()->raw(['name' => 'Magazyn Gdańsk']),
+            'is_default' => 'on',
+        ]);
+
+    $response->assertRedirect()->assertSessionHasNoErrors();
+    expect(Place::query()->where('is_default', true)->sole()->name)->toBe('Magazyn Gdańsk')
+        ->and($previousDefault->fresh()->is_default)->toBeFalse();
+});
+
+test('a place made the default one takes the role over from the previous one', function () {
+    $user = User::factory()->create();
+    $previousDefault = Place::factory()->default()->create();
+    $place = Place::factory()->create();
+
+    $this->actingAs($user)->patch(route('admin.places.update', $place), [
+        ...Place::factory()->raw(),
+        'is_default' => 'on',
+    ]);
+
+    expect($place->fresh()->is_default)->toBeTrue()
+        ->and($previousDefault->fresh()->is_default)->toBeFalse();
+});
+
+test('a place stops being the default one when the checkbox is left unchecked', function () {
+    $user = User::factory()->create();
+    $place = Place::factory()->default()->create();
+    $attributes = Place::factory()->raw();
+    unset($attributes['is_default']);
+
+    $this->actingAs($user)->patch(route('admin.places.update', $place), $attributes);
+
+    expect(Place::query()->where('is_default', true)->exists())->toBeFalse();
+});

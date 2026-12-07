@@ -17,12 +17,25 @@ use Illuminate\Support\Carbon;
  * @property string $country
  * @property string|null $phone
  * @property string|null $email
+ * @property bool $is_default
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'address', 'city', 'postal_code', 'country', 'phone', 'email'])]
+#[Fillable(['name', 'address', 'city', 'postal_code', 'country', 'phone', 'email', 'is_default'])]
 class Place extends Model
 {
     /** @use HasFactory<PlaceFactory> */
     use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_default' => 'boolean',
+        ];
+    }
 }

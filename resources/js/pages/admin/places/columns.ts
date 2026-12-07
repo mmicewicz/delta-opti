@@ -1,6 +1,7 @@
 import type { ColumnDef } from '@tanstack/vue-table';
 import { ArrowUpDown, MoreHorizontal } from '@lucide/vue';
 import { h } from 'vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -46,7 +47,12 @@ export function createColumns({
             accessorKey: 'name',
             header: sortableHeader('Name'),
             cell: ({ row }) =>
-                h('span', { class: 'font-medium' }, row.getValue('name')),
+                h('div', { class: 'flex items-center gap-2' }, [
+                    h('span', { class: 'font-medium' }, row.getValue('name')),
+                    row.original.isDefault
+                        ? h(Badge, {}, () => 'Default')
+                        : null,
+                ]),
         },
         {
             accessorKey: 'address',

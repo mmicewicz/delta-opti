@@ -3,6 +3,7 @@ import { Form } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogClose,
@@ -161,6 +162,24 @@ watch(
                         />
                         <InputError :message="errors.email" />
                     </div>
+                </div>
+
+                <div class="grid gap-1">
+                    <div class="flex items-center gap-2">
+                        <Checkbox
+                            id="is_default"
+                            name="is_default"
+                            data-test="place-is-default-input"
+                            :default-value="props.place?.isDefault ?? false"
+                        />
+                        <Label for="is_default">Default place</Label>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        Orders take their units from the default place first.
+                        Without it, from the place holding the most units. Only
+                        one place can be the default one.
+                    </p>
+                    <InputError :message="errors.is_default" />
                 </div>
 
                 <DialogFooter class="gap-2">

@@ -21,6 +21,7 @@ class PlaceSeeder extends Seeder
                 'country' => 'Polska',
                 'phone' => '+48 22 123 45 67',
                 'email' => 'warszawa@example.com',
+                'is_default' => true,
             ]
         );
 

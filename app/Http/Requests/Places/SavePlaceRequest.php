@@ -9,6 +9,17 @@ use Illuminate\Foundation\Http\FormRequest;
 class SavePlaceRequest extends FormRequest
 {
     /**
+     * Normalize the input before validation: the "default" checkbox is
+     * only present when checked.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'is_default' => $this->boolean('is_default'),
+        ]);
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -23,6 +34,7 @@ class SavePlaceRequest extends FormRequest
             'country' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'string', 'email', 'max:255'],
+            'is_default' => ['boolean'],
         ];
     }
 
@@ -39,6 +51,7 @@ class SavePlaceRequest extends FormRequest
             country: $this->string('country')->toString(),
             phone: $this->filled('phone') ? $this->string('phone')->toString() : null,
             email: $this->filled('email') ? $this->string('email')->toString() : null,
+            isDefault: $this->boolean('is_default'),
         );
     }
 }

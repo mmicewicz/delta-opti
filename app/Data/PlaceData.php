@@ -12,6 +12,7 @@ readonly class PlaceData
         public string $country,
         public ?string $phone,
         public ?string $email,
+        public bool $isDefault,
     ) {
         //
     }

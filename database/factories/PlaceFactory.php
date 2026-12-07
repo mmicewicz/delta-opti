@@ -25,6 +25,17 @@ class PlaceFactory extends Factory
             'country' => fake()->country(),
             'phone' => fake()->phoneNumber(),
             'email' => fake()->companyEmail(),
+            'is_default' => false,
         ];
+    }
+
+    /**
+     * Indicate that orders take their units from this place first.
+     */
+    public function default(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_default' => true,
+        ]);
     }
 }
