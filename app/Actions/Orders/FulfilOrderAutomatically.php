@@ -6,8 +6,10 @@ use App\Data\OrderShipmentData;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Place;
+use App\Models\Product;
 use App\Models\ProductStock;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class FulfilOrderAutomatically
 {
@@ -21,43 +23,52 @@ class FulfilOrderAutomatically
      * rest, or everything when there is no default place or it holds none,
      * comes from the place holding the most units of the product, and only
      * when that one runs out from the next biggest. Only when the places
-     * together hold too few units is the order left for a worker. Call it
-     * within the transaction that locked the order's products.
+     * together hold too few units is the order left for a worker. The
+     * order's products are locked while the places are chosen, so the
+     * stock cannot change in between; an order that no longer waits for
+     * fulfilment is left as it is.
      *
      * @return bool whether the order was fulfilled.
      */
     public function handle(Order $order): bool
     {
-        $items = $order->items()->whereNotNull('product_id')->orderBy('id')->get();
+        return DB::transaction(function () use ($order): bool {
+            /** @var list<int> $productIds */
+            $productIds = OrderItem::query()->where('order_id', $order->id)->whereNotNull('product_id')->pluck('product_id')->all();
+            Product::lockForStockChange($productIds);
 
-        if ($items->isEmpty()) {
-            return false;
-        }
+            $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $items = $order->items()->whereNotNull('product_id')->orderBy('id')->get();
 
-        $defaultPlaceId = Place::query()->where('is_default', true)->value('id');
-        $stocksByProduct = ProductStock::query()
-            ->whereIn('product_id', $items->pluck('product_id'))
-            ->where('quantity', '>', 0)
-            ->get(['product_id', 'place_id', 'quantity'])
-            ->groupBy('product_id')
-            ->map(fn (Collection $stocks): Collection => $stocks->pluck('quantity', 'place_id'));
+            if (! $order->awaitsFulfilment() || $items->isEmpty()) {
+                return false;
+            }
 
-        $shipments = $items->map(fn (OrderItem $item): ?array => $this->shipmentsFor(
-            $item,
-            $stocksByProduct->get($item->product_id, collect()),
-            $defaultPlaceId,
-        ));
+            $defaultPlaceId = Place::query()->where('is_default', true)->value('id');
+            $stocksByProduct = ProductStock::query()
+                ->whereIn('product_id', $productIds)
+                ->where('quantity', '>', 0)
+                ->get(['product_id', 'place_id', 'quantity'])
+                ->groupBy('product_id')
+                ->map(fn (Collection $stocks): Collection => $stocks->pluck('quantity', 'place_id'));
 
-        if ($shipments->containsStrict(null)) {
-            return false;
-        }
+            $shipments = $items->map(fn (OrderItem $item): ?array => $this->shipmentsFor(
+                $item,
+                $stocksByProduct->get($item->product_id, collect()),
+                $defaultPlaceId,
+            ));
 
-        /** @var list<OrderShipmentData> $allShipments */
-        $allShipments = $shipments->collapse()->all();
+            if ($shipments->containsStrict(null)) {
+                return false;
+            }
 
-        $this->fulfilOrder->handle($order, $allShipments);
+            /** @var list<OrderShipmentData> $allShipments */
+            $allShipments = $shipments->collapse()->all();
 
-        return true;
+            $this->fulfilOrder->handle($order, $allShipments);
+
+            return true;
+        }, attempts: 3);
     }
 
     /**

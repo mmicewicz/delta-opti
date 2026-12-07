@@ -110,6 +110,16 @@ class Product extends Model
     }
 
     /**
+     * Put units back into the product's stock in a place, when an order
+     * they were sent with is cancelled. A place that no longer keeps the
+     * product starts keeping it again.
+     */
+    public function returnToStock(int $placeId, int $quantity): void
+    {
+        $this->stocks()->firstOrCreate(['place_id' => $placeId], ['quantity' => 0])->increment('quantity', $quantity);
+    }
+
+    /**
      * Lock the given products until the end of the transaction, so stock
      * reservations for them are checked and written one at a time. Two
      * buyers taking the last unit at the same moment then queue up instead

@@ -29,9 +29,9 @@ class CreateOrderFromCart
      * Make the order from a paid cart: the buyer's data, the carrier and
      * payment method names, and every product at the price the buyer saw
      * in the cart's currency, copied so later changes leave the order as
-     * it was. The order keeps the cart's number and starts as paid; it is
-     * fulfilled automatically right after (see FulfilOrderAutomatically),
-     * which is when the stock goes down.
+     * it was. The order keeps the cart's number and starts as paid, so once
+     * the transaction commits it is fulfilled automatically (see
+     * OrderObserver and FulfilPaidOrder), which is when the stock goes down.
      *
      * @throws LogicException when the cart is not paid.
      * @throws ValidationException when a product has no price in the cart's currency.

@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Observers\OrderItemShipmentObserver;
 use Database\Factories\OrderItemShipmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,9 +13,10 @@ use Illuminate\Support\Carbon;
 
 /**
  * Units of an ordered product sent from a place when the order was
- * fulfilled, automatically or by a worker. Recording the shipment is what takes the units out of the
- * place's stock. The place name is copied, so the shipment still reads
- * correctly after the place is renamed or removed.
+ * fulfilled, automatically or by a worker. Recording the shipment is what
+ * takes the units out of the place's stock (see OrderItemShipmentObserver).
+ * The place name is copied, so the shipment still reads correctly after
+ * the place is renamed or removed.
  *
  * @property int $id
  * @property int $order_item_id
@@ -24,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['order_item_id', 'place_id', 'place_name', 'quantity'])]
+#[ObservedBy(OrderItemShipmentObserver::class)]
 class OrderItemShipment extends Model
 {
     /** @use HasFactory<OrderItemShipmentFactory> */
@@ -39,22 +43,6 @@ class OrderItemShipment extends Model
         return [
             'quantity' => 'integer',
         ];
-    }
-
-    /**
-     * Take the shipped units out of the place's stock as soon as the
-     * shipment is recorded. It runs inside the fulfilment's transaction, so
-     * a failed decrease leaves no shipment behind.
-     */
-    protected static function booted(): void
-    {
-        static::created(function (OrderItemShipment $shipment): void {
-            $product = $shipment->orderItem->product;
-
-            if ($product !== null && $shipment->place_id !== null) {
-                $product->takeFromStock($shipment->place_id, $shipment->quantity);
-            }
-        });
     }
 
     /**

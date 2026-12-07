@@ -41,12 +41,18 @@ enum OrderStatus: string
      * Get the statuses a worker may set by hand. Before the fulfilment the
      * order can only move between the waiting statuses or be cancelled;
      * after it, only be delivered or cancelled. The fulfilment itself sets
-     * Fulfilled, so a status change never skips the stock decrease.
+     * Fulfilled, so a status change never skips the stock decrease. A
+     * cancelled order stays cancelled, as cancelling gives its units back
+     * to stock and must not happen twice.
      *
      * @return list<self>
      */
-    public static function settableByHand(bool $isFulfilled): array
+    public static function settableByHand(self $current, bool $isFulfilled): array
     {
+        if ($current === self::Cancelled) {
+            return [self::Cancelled];
+        }
+
         return $isFulfilled
             ? [self::Fulfilled, self::Delivered, self::Cancelled]
             : [...self::awaitingFulfilment(), self::Cancelled];
