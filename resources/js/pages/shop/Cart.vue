@@ -7,6 +7,7 @@ import CartItemRow from '@/components/shop/molecules/CartItemRow.vue';
 import CartSummary from '@/components/shop/molecules/CartSummary.vue';
 import CheckoutSteps from '@/components/shop/molecules/CheckoutSteps.vue';
 import SectionHeading from '@/components/shop/molecules/SectionHeading.vue';
+import { useShopPreferences } from '@/composables/useShopPreferences';
 import { home } from '@/routes';
 import { create } from '@/routes/checkout';
 import type { ShopCartItem } from '@/types';
@@ -16,6 +17,11 @@ type Props = {
 };
 
 const props = defineProps<Props>();
+
+const preferences = useShopPreferences();
+const hasUnavailableItems = computed(() =>
+    props.items.some((item) => preferences.priceOf(item.prices) === null),
+);
 
 const description = computed(() =>
     props.items.length === 1
@@ -46,7 +52,22 @@ const description = computed(() =>
                 </div>
 
                 <CartSummary :items="items" class="lg:sticky lg:top-28">
-                    <ShopButton :href="create.url()" variant="accent" size="lg">
+                    <template v-if="hasUnavailableItems">
+                        <ShopButton variant="accent" size="lg" disabled>
+                            Place an order
+                        </ShopButton>
+                        <p class="text-center text-sm text-slate-500">
+                            Some products are not available in
+                            {{ preferences.currency.value?.code }}. Remove them
+                            or switch the currency.
+                        </p>
+                    </template>
+                    <ShopButton
+                        v-else
+                        :href="create.url()"
+                        variant="accent"
+                        size="lg"
+                    >
                         Place an order
                     </ShopButton>
                     <ShopButton :href="home.url()" variant="outline">

@@ -12,6 +12,7 @@ import ChoiceOption from '@/components/shop/molecules/ChoiceOption.vue';
 import FormSection from '@/components/shop/molecules/FormSection.vue';
 import PaymentPending from '@/components/shop/molecules/PaymentPending.vue';
 import SectionHeading from '@/components/shop/molecules/SectionHeading.vue';
+import { useShopPreferences } from '@/composables/useShopPreferences';
 import { rules, useValidator } from '@/composables/useValidator';
 import type { ValidationRule } from '@/composables/useValidator';
 import type { InputMask } from '@/lib/inputMasks';
@@ -256,6 +257,10 @@ const selectedPaymentMethod = computed(() =>
 );
 
 const isPaying = ref(false);
+const preferences = useShopPreferences();
+const hasUnavailableItems = computed(() =>
+    props.items.some((item) => preferences.priceOf(item.prices) === null),
+);
 
 function goTo(next: FormStep): void {
     progress.step = next;
@@ -589,7 +594,11 @@ async function placeOrder(): Promise<void> {
                         <ShopButton
                             variant="accent"
                             size="lg"
-                            :disabled="isPaying || form.processing"
+                            :disabled="
+                                isPaying ||
+                                form.processing ||
+                                hasUnavailableItems
+                            "
                             @click="placeOrder"
                         >
                             <ShoppingBag class="size-4" />
