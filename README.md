@@ -6,20 +6,20 @@ Instrukcja uruchomienia aplikacji lokalnie przez Laravel Sail.
 
 Wszystko działa w kontenerach Docker uruchamianych przez [Laravel Sail](https://laravel.com/docs/sail). Na komputerze nie trzeba instalować PHP, Composera, Node ani MySQL.
 
-| Element | Wersja |
-| --- | --- |
-| PHP | 8.5.10 (obraz Sail `sail-8.5/app`) |
-| Composer | 2.10 (w kontenerze Sail) |
-| Laravel | 13.45 (Laravel Sail 1.71) |
-| Inertia.js | 3 (`inertia-laravel` 3.8, `@inertiajs/vue3` 3.11) |
-| Vue | 3.5 + TypeScript 5.9 |
-| Tailwind CSS | 4.3 |
-| Vite | Vite+ (`vite-plus` 1.8, `laravel-vite-plugin` 3.2) |
-| Node / npm | 24.21 / 12.0 (w kontenerze Sail) |
-| Baza danych | MySQL 8.4 (obraz `mysql:8.4`, obecnie 8.4.8) |
-| Cache (dostępny) | Redis (obraz `redis:alpine`, obecnie 8.6) |
-| Poczta | Mailpit (obraz `axllent/mailpit:latest`, obecnie 1.29) |
-| Testy | Pest 5.3 |
+| Element          | Wersja                                                 |
+| ---------------- | ------------------------------------------------------ |
+| PHP              | 8.5.10 (obraz Sail `sail-8.5/app`)                     |
+| Composer         | 2.10 (w kontenerze Sail)                               |
+| Laravel          | 13.45 (Laravel Sail 1.71)                              |
+| Inertia.js       | 3 (`inertia-laravel` 3.8, `@inertiajs/vue3` 3.11)      |
+| Vue              | 3.5 + TypeScript 5.9                                   |
+| Tailwind CSS     | 4.3                                                    |
+| Vite             | Vite+ (`vite-plus` 1.8, `laravel-vite-plugin` 3.2)     |
+| Node / npm       | 24.21 / 12.0 (w kontenerze Sail)                       |
+| Baza danych      | MySQL 8.4 (obraz `mysql:8.4`, obecnie 8.4.8)           |
+| Cache (dostępny) | Redis (obraz `redis:alpine`, obecnie 8.6)              |
+| Poczta           | Mailpit (obraz `axllent/mailpit:latest`, obecnie 1.29) |
+| Testy            | Pest 5.3                                               |
 
 ## Wymagania
 
@@ -88,6 +88,7 @@ sail artisan migrate --seed
 ```
 
 Seedery tworzą:
+
 - waluty i stawki VAT,
 - magazyny, przewoźników i metody płatności,
 - kategorie i przykładowe produkty z cenami i stanami,
@@ -127,14 +128,14 @@ Login do panelu: `test@example.com`, hasło `password`. Konto z seedera ma już 
 
 ## Usługi i porty
 
-| Usługa | Adres | Zmienna w `.env` |
-| --- | --- | --- |
-| Aplikacja | http://localhost | `APP_PORT` (domyślnie 80) |
-| Vite (tryb `dev`) | http://localhost:5173 | `VITE_PORT` |
-| MySQL | `localhost:3306`, baza `laravel`, użytkownik `sail`, hasło `password` | `FORWARD_DB_PORT` |
-| Redis | `localhost:6379` | `FORWARD_REDIS_PORT` |
-| Mailpit – SMTP | `localhost:1025` | `FORWARD_MAILPIT_PORT` |
-| Mailpit – skrzynka www | **http://localhost:8025** | `FORWARD_MAILPIT_DASHBOARD_PORT` |
+| Usługa                 | Adres                                                                 | Zmienna w `.env`                 |
+| ---------------------- | --------------------------------------------------------------------- | -------------------------------- |
+| Aplikacja              | http://localhost                                                      | `APP_PORT` (domyślnie 80)        |
+| Vite (tryb `dev`)      | http://localhost:5173                                                 | `VITE_PORT`                      |
+| MySQL                  | `localhost:3306`, baza `laravel`, użytkownik `sail`, hasło `password` | `FORWARD_DB_PORT`                |
+| Redis                  | `localhost:6379`                                                      | `FORWARD_REDIS_PORT`             |
+| Mailpit – SMTP         | `localhost:1025`                                                      | `FORWARD_MAILPIT_PORT`           |
+| Mailpit – skrzynka www | **http://localhost:8025**                                             | `FORWARD_MAILPIT_DASHBOARD_PORT` |
 
 Jeżeli zmieniasz `APP_PORT`, zmień też `APP_URL` (np. `APP_URL=http://localhost:8080`), bo z niego powstają adresy zdjęć.
 
@@ -160,21 +161,21 @@ Redis jest potrzebny, bo cache korzysta z tagów, a sterownik `database` ich nie
 
 **Co jest w cache.** Wszystkie wpisy są zebrane w enumie `App\Enums\CacheKey`: klucz, czas życia i tagi.
 
-| Wpis | Czas życia | Tagi |
-|---|---|---|
-| kursy walut z API NBP | 1 h | – |
-| aktywne waluty, waluta domyślna | 24 h | `currencies` |
-| kategorie w menu sklepu | 24 h | `categories` |
-| przewoźnicy i metody płatności w checkoucie | 24 h | `carriers`, `payment-methods` |
-| listy produktów (strona główna, kategoria, wyszukiwarka) i dane karty produktu | 1 h | `products`, `categories`, `currencies`, `exchange-rates` |
+| Wpis                                                                           | Czas życia | Tagi                                   |
+| ------------------------------------------------------------------------------ | ---------- | -------------------------------------- |
+| kursy walut z API NBP (przeliczanie cen w formularzu produktu)                 | 1 h        | –                                      |
+| aktywne waluty, waluta domyślna                                                | 24 h       | `currencies`                           |
+| kategorie w menu sklepu                                                        | 24 h       | `categories`                           |
+| przewoźnicy i metody płatności w checkoucie                                    | 24 h       | `carriers`, `payment-methods`          |
+| listy produktów (strona główna, kategoria, wyszukiwarka) i dane karty produktu | 1 h        | `products`, `categories`, `currencies` |
 
 Nigdy nie trafiają do cache stany magazynowe, koszyk ani dane sesji kupującego (wybrana waluta, liczba sztuk w koszyku).
 
 **Unieważnianie.** Każdy wpis ma tagi wszystkich danych, z których powstał. Każda akcja zapisu w panelu czyści tag tego, co zmieniła (`App\Enums\CacheTag`):
+
 - zmiana produktu czyści wszystkie listy produktów i karty produktów,
 - zmiana kategorii czyści menu i wszystko z produktami,
-- zmiana waluty czyści listę walut i wszystkie ceny,
-- nowa tabela kursów NBP czyści ceny przeliczone po starych kursach.
+- zmiana waluty czyści listę walut i wszystkie ceny.
 
 Czas życia jest tylko zabezpieczeniem na wypadek, gdyby jakaś zmiana ominęła akcje. Seeder po zakończeniu czyści cały cache sklepu. Ręcznie cache czyści `sail artisan cache:clear`.
 
@@ -191,4 +192,3 @@ sail npm run types:check   # sprawdzenie typów TypeScript
 ```
 
 Testy działają na osobnej bazie MySQL `testing`, więc nie ruszają danych z bazy `laravel`.
-
