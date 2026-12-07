@@ -19,9 +19,6 @@ import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
-// The Teams feature is currently disabled. Restore this import and the
-// <TeamSwitcher /> usage below to re-enable it.
-// import TeamSwitcher from '@/components/TeamSwitcher.vue';
 import {
     Sidebar,
     SidebarContent,
@@ -126,15 +123,6 @@ const footerNavItems: NavItem[] = [
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
-            <!-- The Teams feature is currently disabled. Restore the
-                 <TeamSwitcher /> usage below to re-enable it. -->
-            <!--
-            <SidebarMenu>
-                <SidebarMenuItem>
-                    <TeamSwitcher />
-                </SidebarMenuItem>
-            </SidebarMenu>
-            -->
         </SidebarHeader>
 
         <SidebarContent>

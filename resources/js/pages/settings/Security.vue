@@ -7,12 +7,6 @@ import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
-// Passkeys are currently disabled (see config/fortify.php), so their routes
-// are not generated. Move resources/js/disabled/passkeys/ManagePasskeys.vue
-// back to components and restore these imports, ManagePasskeysProps in Props and
-// the <ManagePasskeys /> usage below to re-enable them.
-// import type { Props as ManagePasskeysProps } from '@/components/ManagePasskeys.vue';
-// import ManagePasskeys from '@/components/ManagePasskeys.vue';
 import type { Props as ManageTwoFactorProps } from '@/components/ManageTwoFactor.vue';
 import ManageTwoFactor from '@/components/ManageTwoFactor.vue';
 
@@ -115,11 +109,4 @@ defineOptions({
         :requiresConfirmation="requiresConfirmation"
         :twoFactorEnabled="twoFactorEnabled"
     />
-
-    <!-- Passkeys are currently disabled, see the imports above.
-    <ManagePasskeys
-        :canManagePasskeys="canManagePasskeys"
-        :passkeys="passkeys"
-    />
-    -->
 </template>

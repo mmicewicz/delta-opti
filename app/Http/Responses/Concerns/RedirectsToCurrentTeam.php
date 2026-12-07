@@ -8,18 +8,12 @@ use Illuminate\Http\Request;
 trait RedirectsToCurrentTeam
 {
     /**
-     * Team-scoped redirects are currently disabled in favour of the single
-     * /admin area. Restore the block below to re-enable them.
+     * Get the path to redirect to. Redirects are not scoped to a team, as
+     * the panel is a single /admin area.
      */
     protected function redirectPathForCurrentTeam(Request $request, string $redirect): string
     {
         return $redirect;
-
-        // $team = $this->currentTeam($request);
-        //
-        // \Illuminate\Support\Facades\URL::defaults(['current_team' => $team->slug]);
-        //
-        // return "/{$team->slug}{$redirect}";
     }
 
     protected function currentTeam(Request $request): Team

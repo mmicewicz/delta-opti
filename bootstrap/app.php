@@ -21,10 +21,6 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
-            // The Teams feature is currently disabled; this middleware loads
-            // the current team on every request. Restore it (and its import)
-            // to re-enable Teams.
-            // SetTeamUrlDefaults::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
