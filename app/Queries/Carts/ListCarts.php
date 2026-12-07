@@ -16,7 +16,7 @@ class ListCarts
      * total are summed in the database, so the listing can be sorted by
      * them; the total uses the current price (the latest one pushed) in the
      * cart's currency, and products without one are left out, as in
-     * CartPricing. Amounts are in the minor unit. The status tells a paid
+     * PricingService::cartTotals. Amounts are in the minor unit. The status tells a paid
      * cart, which became an order, from one that still reserves its products
      * and one whose reservation ran out. Carts are sorted by the requested
      * column, or most recently changed first.

@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductStock;
 use App\Models\Tax;
+use App\Services\PricingService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -69,7 +70,7 @@ class ProductSeeder extends Seeder
                     'currency_id' => $currency->id,
                     'tax_id' => $tax->id,
                     'tax_rate' => $tax->rate,
-                    'net' => ProductPrice::netFromGross($gross, $tax->rate),
+                    'net' => app(PricingService::class)->netFromGross($gross, $tax->rate),
                     'gross' => $gross,
                 ]);
 

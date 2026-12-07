@@ -47,24 +47,6 @@ class ProductPrice extends Model
     }
 
     /**
-     * Calculate the gross amount from a net amount and a VAT rate, both
-     * amounts in the minor unit.
-     */
-    public static function grossFromNet(int $net, int $taxRate): int
-    {
-        return (int) round($net * (100 + $taxRate) / 100);
-    }
-
-    /**
-     * Calculate the net amount from a gross amount and a VAT rate, both
-     * amounts in the minor unit.
-     */
-    public static function netFromGross(int $gross, int $taxRate): int
-    {
-        return (int) round($gross * 100 / (100 + $taxRate));
-    }
-
-    /**
      * Get the product the price belongs to.
      *
      * @return BelongsTo<Product, $this>

@@ -6,6 +6,7 @@ use App\Models\Currency;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Tax;
+use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -28,7 +29,7 @@ class ProductPriceFactory extends Factory
             'tax_id' => Tax::factory(),
             'tax_rate' => fn (array $attributes): int => (int) Tax::query()->whereKey($attributes['tax_id'])->value('rate'),
             'net' => $net,
-            'gross' => fn (array $attributes): int => ProductPrice::grossFromNet($attributes['net'], $attributes['tax_rate']),
+            'gross' => fn (array $attributes): int => app(PricingService::class)->grossFromNet($attributes['net'], $attributes['tax_rate']),
         ];
     }
 }

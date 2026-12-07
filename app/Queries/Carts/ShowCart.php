@@ -2,16 +2,17 @@
 
 namespace App\Queries\Carts;
 
-use App\Helpers\CartPricing;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Queries\ProductPrices\ListCurrentProductPrices;
+use App\Services\PricingService;
 use Illuminate\Support\Collection;
 
 class ShowCart
 {
     public function __construct(
         private readonly ListCurrentProductPrices $listCurrentProductPrices,
+        private readonly PricingService $pricingService,
     ) {}
 
     /**
@@ -28,8 +29,8 @@ class ShowCart
 
         /** @var list<int> $productIds */
         $productIds = $cart->items->pluck('product_id')->all();
-        $currentPrices = $this->listCurrentProductPrices->handle($productIds);
-        $totals = CartPricing::totals($cart, $currentPrices);
+        $currentPrices = $this->listCurrentProductPrices->handle($productIds)->all();
+        $totals = $this->pricingService->cartTotals($cart, $currentPrices);
 
         return [
             'id' => $cart->id,
@@ -39,7 +40,7 @@ class ShowCart
             'totalGross' => $totals['gross'],
             'items' => $cart->items
                 ->map(function (CartItem $item) use ($cart, $currentPrices): array {
-                    $price = CartPricing::unitPrice($cart, $item, $currentPrices);
+                    $price = $this->pricingService->unitPrice($cart, $item, $currentPrices);
 
                     return [
                         'id' => $item->id,

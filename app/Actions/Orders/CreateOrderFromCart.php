@@ -12,6 +12,7 @@ use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\ProductPrice;
 use App\Queries\ProductPrices\ListShopProductPrices;
+use App\Services\PricingService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,7 @@ class CreateOrderFromCart
 {
     public function __construct(
         private readonly ListShopProductPrices $listShopProductPrices,
+        private readonly PricingService $pricingService,
     ) {}
 
     /**
@@ -79,7 +81,7 @@ class CreateOrderFromCart
             $order->save();
 
             $order->items()->createMany($cart->items->map(function (CartItem $item) use ($cart, $shopPrices, $priceIds): array {
-                $price = collect($shopPrices->get($item->product_id, []))->firstWhere('currencyId', $cart->currency_id);
+                $price = $this->pricingService->unitPrice($cart, $item, $shopPrices->all());
 
                 if ($price === null) {
                     throw ValidationException::withMessages(['cart' => __(':name cannot be bought in this currency any more.', ['name' => $item->product->name])]);
