@@ -29,14 +29,14 @@ export type UsePriceCalculatorReturn = {
 };
 
 /**
- * Same rounding as ProductPrice::grossFromNet() on the server.
+ * Same rounding as PricingService::grossFromNet() on the server.
  */
 export function grossFromNet(net: number, taxRate: number): number {
     return Math.round((net * (100 + taxRate)) / 100);
 }
 
 /**
- * Same rounding as ProductPrice::netFromGross() on the server.
+ * Same rounding as PricingService::netFromGross() on the server.
  */
 export function netFromGross(gross: number, taxRate: number): number {
     return Math.round((gross * 100) / (100 + taxRate));
