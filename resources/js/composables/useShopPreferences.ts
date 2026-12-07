@@ -23,8 +23,8 @@ export type UseShopPreferencesReturn = {
 /**
  * How the buyer wants prices shown: in which currency, and net first (a
  * company) or gross first (a private buyer). Currencies only change how a
- * price is shown; every product has a price in every currency, set by
- * hand or converted at the NBP rate.
+ * price is shown; a product without a price set in the chosen currency is
+ * unavailable in it.
  */
 export function useShopPreferences(): UseShopPreferencesReturn {
     const shop = useShop();

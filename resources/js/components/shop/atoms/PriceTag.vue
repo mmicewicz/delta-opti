@@ -25,18 +25,17 @@ const lines = computed(() => {
     }
 
     const vat = `${props.price.taxRate}% VAT`;
-    const converted = props.price.isConverted ? ' · at the NBP rate' : '';
 
     return props.showNet
         ? {
               main: formatMoney(props.price.net, props.currencyCode),
               mainNote: 'net',
-              detail: `excl. ${vat}${converted}`,
+              detail: `excl. ${vat}`,
           }
         : {
               main: formatMoney(props.price.gross, props.currencyCode),
               mainNote: null,
-              detail: `incl. ${vat}${converted}`,
+              detail: `incl. ${vat}`,
           };
 });
 </script>
@@ -72,6 +71,10 @@ const lines = computed(() => {
         class="text-sm font-medium"
         :class="tone === 'dark' ? 'text-slate-500' : 'text-white/60'"
     >
-        Price unavailable
+        {{
+            currencyCode
+                ? `Not available in ${currencyCode}`
+                : 'Price unavailable'
+        }}
     </span>
 </template>

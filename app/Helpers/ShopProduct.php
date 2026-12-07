@@ -32,8 +32,8 @@ class ShopProduct
      * Shape a product for a shop product card, with its price in every
      * active currency; the page shows the one the buyer chose.
      *
-     * @param  Collection<int, list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>>  $shopPrices
-     * @return array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>}
+     * @param  Collection<int, list<array{currencyId: int, taxRate: int, net: int, gross: int}>>  $shopPrices
+     * @return array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int}>}
      */
     public static function card(Product $product, Collection $shopPrices): array
     {

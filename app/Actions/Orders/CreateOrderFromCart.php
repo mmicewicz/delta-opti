@@ -26,9 +26,8 @@ class CreateOrderFromCart
     /**
      * Make the order from a paid cart: the buyer's data, the carrier and
      * payment method names, and every product at the price the buyer saw
-     * in the cart's currency (converted at the NBP rate where the product
-     * has no price of its own in it), copied so later changes leave the
-     * order as it was. The order keeps the cart's number and starts as
+     * in the cart's currency, copied so later changes leave the order as
+     * it was. The order keeps the cart's number and starts as
      * paid. It reserves its products until a worker fulfils it; the stock
      * itself goes down only then.
      *
@@ -88,7 +87,7 @@ class CreateOrderFromCart
 
                 return [
                     'product_id' => $item->product_id,
-                    'product_price_id' => $price['isConverted'] ? null : $priceIds->get($item->product_id),
+                    'product_price_id' => $priceIds->get($item->product_id),
                     'product_name' => $item->product->name,
                     'product_sku' => $item->product->sku,
                     'tax_rate' => $price['taxRate'],

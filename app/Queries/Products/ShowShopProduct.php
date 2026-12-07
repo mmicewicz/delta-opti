@@ -24,7 +24,7 @@ class ShowShopProduct
      * units across all places less those reserved in carts (their own
      * included) and in orders not fulfilled yet.
      *
-     * @return array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>, sku: string, description: string|null, imageUrls: list<string>, category: array{name: string, slug: string}|null, stock: int}
+     * @return array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int}>, sku: string, description: string|null, imageUrls: list<string>, category: array{name: string, slug: string}|null, stock: int}
      */
     public function handle(Product $product, string $sessionId): array
     {
@@ -41,7 +41,7 @@ class ShowShopProduct
     /**
      * Get what the product page shows of the product itself.
      *
-     * @return array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>, sku: string, description: string|null, imageUrls: list<string>, category: array{name: string, slug: string}|null}
+     * @return array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int}>, sku: string, description: string|null, imageUrls: list<string>, category: array{name: string, slug: string}|null}
      */
     private function details(Product $product): array
     {

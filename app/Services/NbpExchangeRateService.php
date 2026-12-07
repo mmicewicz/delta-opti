@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\CacheKey;
-use App\Enums\CacheTag;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
@@ -13,8 +12,7 @@ class NbpExchangeRateService
      * Get the average exchange rates from the latest NBP table A, as the
      * price in PLN of one unit of each currency (PLN itself is 1). The
      * table changes once per business day, so it is cached for an hour;
-     * a failed request is not cached, so the next call tries again. A
-     * fresh table flushes the prices converted at the previous one.
+     * a failed request is not cached, so the next call tries again.
      *
      * @return array{date: string, rates: array<string, float>}|null
      */
@@ -30,7 +28,6 @@ class NbpExchangeRateService
         $exchangeRates = $this->fetchTableA();
 
         if ($exchangeRates !== null) {
-            CacheTag::ExchangeRates->flush();
             CacheKey::NbpExchangeRates->store()->put(CacheKey::NbpExchangeRates->key(), $exchangeRates, CacheKey::NbpExchangeRates->ttl());
         }
 

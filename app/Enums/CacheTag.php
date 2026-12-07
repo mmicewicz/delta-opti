@@ -13,7 +13,6 @@ enum CacheTag: string
     case Products = 'products';
     case Categories = 'categories';
     case Currencies = 'currencies';
-    case ExchangeRates = 'exchange-rates';
     case Carriers = 'carriers';
     case PaymentMethods = 'payment-methods';
 

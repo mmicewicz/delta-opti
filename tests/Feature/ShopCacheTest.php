@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\CacheKey;
 use App\Models\Carrier;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -11,7 +10,6 @@ use App\Models\ProductStock;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -157,19 +155,4 @@ test('a warm cache serves the shop pages without querying the currencies', funct
     $this->get(route('categories.show', $category))->assertOk();
 
     expect($currencyQueries)->toBe(0);
-});
-
-test('a fresh nbp table replaces the cached converted prices', function () {
-    Http::fakeSequence('api.nbp.pl/*')
-        ->push([['effectiveDate' => '2026-12-03', 'rates' => [['code' => 'EUR', 'mid' => 4.0]]]])
-        ->push([['effectiveDate' => '2026-12-04', 'rates' => [['code' => 'EUR', 'mid' => 5.0]]]]);
-    $pln = Currency::factory()->default()->create(['code' => 'PLN']);
-    Currency::factory()->create(['code' => 'EUR']);
-    productForSale($pln, ['is_featured' => true], ['tax_rate' => 0, 'net' => 2000, 'gross' => 2000]);
-    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('products.0.prices.1.net', 500));
-
-    CacheKey::NbpExchangeRates->store()->forget(CacheKey::NbpExchangeRates->key());
-    $this->actingAs(User::factory()->create())->getJson(route('admin.exchange-rates.index'))->assertOk();
-
-    $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('products.0.prices.1.net', 400));
 });

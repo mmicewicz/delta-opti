@@ -24,7 +24,7 @@ class ShowShopCart
      * the stock across all places less what other carts and unfulfilled
      * orders reserve. Empty when the session has no cart yet.
      *
-     * @return Collection<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>, sku: string, quantity: int, stock: int}>
+     * @return Collection<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int}>, sku: string, quantity: int, stock: int}>
      */
     public function handle(string $sessionId): Collection
     {

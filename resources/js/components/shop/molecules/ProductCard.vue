@@ -56,7 +56,7 @@ const price = computed(() => preferences.priceOf(props.product.prices));
             <div class="flex flex-wrap gap-2">
                 <AddToCartButton
                     :product-id="product.id"
-                    :disabled="product.prices.length === 0"
+                    :disabled="price === null"
                     size="sm"
                     class="flex-1"
                 />
