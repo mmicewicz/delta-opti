@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Units of an ordered product sent from a place when a worker fulfilled
- * the order. Recording the shipment is what takes the units out of the
+ * Units of an ordered product sent from a place when the order was
+ * fulfilled, automatically or by a worker. Recording the shipment is what takes the units out of the
  * place's stock. The place name is copied, so the shipment still reads
  * correctly after the place is renamed or removed.
  *

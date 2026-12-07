@@ -21,8 +21,10 @@ use Illuminate\Support\Carbon;
  * either is renamed or removed. The order is placed in one currency,
  * whose code is copied for the same reason. Its number, such as
  * ORD/2026/12/0007, repeats the number of the cart it was placed from.
- * Until a worker fulfils it, choosing the places its products are sent
- * from, the order reserves them; the stock goes down with the fulfilment.
+ * A paid order is fulfilled automatically, the places its products are
+ * sent from chosen by FulfilOrderAutomatically; only when the places hold
+ * too few units does it wait for a worker. Until it is fulfilled the order
+ * reserves its products; the stock goes down with the fulfilment.
  *
  * @property int $id
  * @property string $number
