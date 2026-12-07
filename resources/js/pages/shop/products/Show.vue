@@ -19,9 +19,7 @@ const props = defineProps<Props>();
 
 const preferences = useShopPreferences();
 const price = computed(() => preferences.priceOf(props.product.prices));
-const canBuy = computed(
-    () => props.product.prices.length > 0 && props.product.stock > 0,
-);
+const canBuy = computed(() => price.value !== null && props.product.stock > 0);
 const quantity = ref(1);
 </script>
 

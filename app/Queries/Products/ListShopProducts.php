@@ -20,7 +20,7 @@ class ListShopProducts
      * Get the newest products for sale, shaped for the shop product cards;
      * with a highlight, only the products marked for it.
      *
-     * @return Collection<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>}>
+     * @return Collection<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int}>}>
      */
     public function handle(int $limit, ?ProductHighlight $highlight = null): Collection
     {

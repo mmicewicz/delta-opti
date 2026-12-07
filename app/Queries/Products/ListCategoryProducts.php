@@ -19,7 +19,7 @@ class ListCategoryProducts
      * Get a page of the products of a category that are for sale, newest
      * first, shaped for the shop product cards.
      *
-     * @return LengthAwarePaginator<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>}>
+     * @return LengthAwarePaginator<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int}>}>
      */
     public function handle(Category $category, int $perPage = 12): LengthAwarePaginator
     {

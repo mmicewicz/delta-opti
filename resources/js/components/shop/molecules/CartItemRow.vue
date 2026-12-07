@@ -103,7 +103,13 @@ function remove(): void {
                 <span v-if="preferences.showNet.value">net</span>
                 / unit
             </p>
-            <p v-else class="text-sm text-slate-500">Price unavailable</p>
+            <p v-else class="text-sm text-slate-500">
+                {{
+                    currencyCode
+                        ? `Not available in ${currencyCode}`
+                        : 'Price unavailable'
+                }}
+            </p>
         </div>
 
         <QuantityInput

@@ -28,8 +28,8 @@ enum CacheKey: string
     case ShopProduct = 'products.shop';
 
     /**
-     * Get how many seconds an entry lives. Anything holding prices lives
-     * as long as the NBP rates they may be converted at.
+     * Get how many seconds an entry lives. The NBP rates change once per
+     * business day; the product pages are flushed by their tags anyway.
      */
     public function ttl(): int
     {
@@ -63,7 +63,7 @@ enum CacheKey: string
             self::HighlightedProducts,
             self::CategoryProducts,
             self::SearchedProducts,
-            self::ShopProduct => [CacheTag::Products, CacheTag::Categories, CacheTag::Currencies, CacheTag::ExchangeRates],
+            self::ShopProduct => [CacheTag::Products, CacheTag::Categories, CacheTag::Currencies],
         };
     }
 

@@ -71,25 +71,25 @@ test('a product out of stock cannot be added to the cart', function () {
     $this->assertDatabaseCount('carts', 0);
 });
 
-test('a product priced only in another currency can be added to the cart', function () {
-    Currency::factory()->default()->create();
+test('a product priced only in another currency cannot be added to the cart', function () {
+    Currency::factory()->default()->create(['code' => 'PLN']);
     $price = ProductPrice::factory()->create(['currency_id' => Currency::factory()]);
     ProductStock::factory()->create(['product_id' => $price->product_id, 'quantity' => 5]);
 
     $response = $this->post(route('cart.items.store'), ['product_id' => $price->product_id, 'quantity' => 1]);
 
-    $response->assertSessionHasNoErrors();
-    $this->assertDatabaseHas('cart_items', ['product_id' => $price->product_id, 'quantity' => 1]);
+    $response->assertSessionHasErrors(['product_id' => 'This product is not available in PLN.']);
+    $this->assertDatabaseCount('carts', 0);
 });
 
 test('a product without any price cannot be added to the cart', function () {
-    Currency::factory()->default()->create();
+    Currency::factory()->default()->create(['code' => 'PLN']);
     $product = Product::factory()->create();
     ProductStock::factory()->create(['product_id' => $product->id, 'quantity' => 5]);
 
     $response = $this->post(route('cart.items.store'), ['product_id' => $product->id, 'quantity' => 1]);
 
-    $response->assertSessionHasErrors(['product_id' => 'This product is not for sale.']);
+    $response->assertSessionHasErrors(['product_id' => 'This product is not available in PLN.']);
     $this->assertDatabaseCount('carts', 0);
 });
 

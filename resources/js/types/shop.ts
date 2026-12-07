@@ -15,21 +15,18 @@ export type ShopCategory = {
 export type PurchaseType = 'private' | 'company';
 
 /**
- * A product price in one currency, amounts in the minor unit. A converted
- * price was calculated from the base price at the NBP rate; the others
- * were set for that currency.
+ * A product price set for one currency, amounts in the minor unit.
  */
 export type ShopPrice = {
     currencyId: number;
     taxRate: number;
     net: number;
     gross: number;
-    isConverted: boolean;
 };
 
 /**
  * A product as shown on a shop product card, with its price in every
- * active currency.
+ * active currency it has a price set in; in the others it is unavailable.
  */
 export type ShopProduct = {
     id: number;

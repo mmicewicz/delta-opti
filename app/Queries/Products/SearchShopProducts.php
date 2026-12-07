@@ -18,7 +18,7 @@ class SearchShopProducts
      * Get a page of the products for sale whose name or SKU contains the
      * searched phrase, newest first, shaped for the shop product cards.
      *
-     * @return LengthAwarePaginator<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int, isConverted: bool}>}>
+     * @return LengthAwarePaginator<int, array{id: int, name: string, slug: string, categorySlug: string|null, shortDescription: string|null, imageUrl: string|null, isPromotion: bool, prices: list<array{currencyId: int, taxRate: int, net: int, gross: int}>}>
      */
     public function handle(string $search, int $perPage = 12): LengthAwarePaginator
     {

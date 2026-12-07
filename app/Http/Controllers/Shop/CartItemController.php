@@ -10,7 +10,6 @@ use App\Http\Requests\Shop\AddToCartRequest;
 use App\Http\Requests\Shop\UpdateCartItemRequest;
 use App\Models\Product;
 use App\Queries\Carts\FindCartItem;
-use App\Queries\Currencies\FindShopCurrency;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,9 +20,9 @@ class CartItemController extends Controller
      * Add a product to the buyer's cart. Products are added from any shop
      * page, so the buyer goes back to the page they added it on.
      */
-    public function store(AddToCartRequest $request, FindShopCurrency $findShopCurrency, AddProductToCart $addProductToCart): RedirectResponse
+    public function store(AddToCartRequest $request, AddProductToCart $addProductToCart): RedirectResponse
     {
-        $currency = $findShopCurrency->handle($request->session());
+        $currency = $request->shopCurrency();
         abort_if($currency === null, 404);
 
         $product = $request->product();
